@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.loom-data/
+.env
+.env.*
+coverage/

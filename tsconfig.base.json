@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "paths": {
+      "@pageloom/core": ["./packages/core/src/index.ts"],
+      "@pageloom/react": ["./packages/react/src/index.ts"],
+      "@pageloom/react/server": ["./packages/react/src/server.ts"],
+      "@pageloom/editor": ["./packages/editor/src/index.ts"],
+      "@pageloom/server": ["./packages/server/src/index.ts"]
+    }
+  }
+}
