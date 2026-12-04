@@ -1,6 +1,7 @@
 import { createContext, useContext, useSyncExternalStore, type ComponentType } from 'react';
 import type { ControlField, Selection, LoomConfig, LoomDataSource } from '@pageloom/core';
 import type { CanvasHandle, DragController } from './drag';
+import type { EditorActions, Shell, ShellState } from './shell';
 import type { EditorState, EditorStore } from './store';
 
 /** Props every control component receives, built-in or registered by the host. */
@@ -36,6 +37,10 @@ export interface EditorEnv {
   /** Control types passed to `<LoomEditor controls>`; they win over the global registry. */
   controls: Record<string, ControlComponent>;
   openContextMenu(request: ContextMenuRequest): void;
+  /** The editor chrome: active tab, open dialog or popover, toasts, zoom. */
+  shell: Shell;
+  /** Store operations with user feedback (toasts, recently used). */
+  actions: EditorActions;
 }
 
 export const EditorContext = createContext<EditorEnv | null>(null);
@@ -63,5 +68,15 @@ export function useEditorState<T>(selector: (state: EditorState) => T): T {
     store.subscribe,
     () => selector(store.getState()),
     () => selector(store.getState()),
+  );
+}
+
+/** Subscribes to one slice of the editor chrome state (same rules as `useEditorState`). */
+export function useShell<T>(selector: (state: ShellState) => T): T {
+  const { shell } = useEditor();
+  return useSyncExternalStore(
+    shell.subscribe,
+    () => selector(shell.getState()),
+    () => selector(shell.getState()),
   );
 }

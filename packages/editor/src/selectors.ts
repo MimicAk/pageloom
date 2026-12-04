@@ -140,3 +140,14 @@ export function iconName(key: string): string {
   // `iconKey` (and the page runtime's lookup) turn both spellings of a name back into the same key.
   return key.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase();
 }
+
+/** What kind of thing a selection is, for colouring its outline: a built-in widget, a bound host component or an editable. */
+export type TargetKind = 'widget' | 'component' | 'editable';
+
+export function selectionKind(state: EditorState, config: LoomConfig, selection: Selection): TargetKind | '' {
+  if (!selection) return '';
+  if (selection.kind === 'editable') return 'editable';
+  const node = locate(state.document, selection.id)?.node;
+  if (!node) return '';
+  return config.registry.get(node.type)?.propsMode === 'spread' ? 'component' : 'widget';
+}

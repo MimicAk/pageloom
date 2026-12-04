@@ -25,12 +25,28 @@ export {
   type EditableBinding,
   type EditableRootProps,
 } from './editable';
-export { bindComponent, defineWidget, type BoundDefinition } from './bind';
+export {
+  bindComponent,
+  bindLazyComponent,
+  defineWidget,
+  type BoundDefinition,
+  type LazyBoundWidget,
+  type LazyComponentLoader,
+  type LazyOptions,
+  type MapPropsOption,
+  type MappedProps,
+} from './bind';
+export { registerWidget, unregisterWidget, useRegisteredWidgets } from './registry';
+export { definePlugin, registerPlugin, withPlugins, type LoomPlugin } from './plugins';
+export { linkProps, mediaProps, mediaSrc, type LinkAttrs, type MediaProps } from './util';
 export { getBaseCss } from './base-css';
 export { getBridge } from './bridge';
 export * from './widgets';
+export { builtinBlocks, builtinBlockCategories, builtinPlugin } from './blocks';
 export type {
+  BoundWidget,
   ControlsFor,
+  MapPropsContext,
   FormSubmission,
   FormSubmitHandler,
   FormValue,

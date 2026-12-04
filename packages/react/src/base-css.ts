@@ -1,4 +1,11 @@
 import type { LoomConfig } from '@pageloom/core';
+import {
+  EXTRA_NARROW,
+  EXTRA_PER_BREAKPOINT,
+  EXTRA_REDUCED_MOTION,
+  EXTRA_TEMPLATE,
+  EXTRA_WIDE,
+} from './base-css-extra';
 
 /**
  * The stylesheet of the built-in widgets, written with two tokens:
@@ -213,11 +220,18 @@ export function getBaseCss(config: LoomConfig): string {
   const cached = cache.get(cacheKey);
   if (cached !== undefined) return cached;
 
-  const parts = [TEMPLATE.trim(), COLLAPSED.replace(/ID/g, 'always')];
-  for (const breakpoint of collapsing) {
-    parts.push(`@media (max-width:${breakpoint.maxWidth}px){${COLLAPSED.replace(/ID/g, breakpoint.id)}}`);
+  const parts = [TEMPLATE.trim(), EXTRA_TEMPLATE.trim(), COLLAPSED.replace(/ID/g, 'always')];
+  // Widest first, so that a narrower breakpoint's rules come later and win.
+  const ordered = [...collapsing].sort((a, b) => (b.maxWidth ?? 0) - (a.maxWidth ?? 0));
+  for (const breakpoint of ordered) {
+    const rules = `${COLLAPSED}\n${EXTRA_PER_BREAKPOINT}`.replace(/ID/g, breakpoint.id);
+    parts.push(`@media (max-width:${breakpoint.maxWidth}px){${rules}}`);
   }
-  parts.push(REDUCED_MOTION);
+  // "Narrow" is the smallest breakpoint of the configuration (640px when there is none).
+  const narrow = ordered.length > 0 ? (ordered[ordered.length - 1]?.maxWidth ?? 640) : 640;
+  parts.push(`@media (min-width:${narrow + 1}px){${EXTRA_WIDE}}`);
+  parts.push(`@media (max-width:${narrow}px){${EXTRA_NARROW}}`);
+  parts.push(REDUCED_MOTION, EXTRA_REDUCED_MOTION);
   const css = parts
     .join('\n')
     .replace(/\n{2,}/g, '\n')

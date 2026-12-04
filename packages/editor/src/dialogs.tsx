@@ -176,6 +176,99 @@ export function RevisionsDialog({ onClose }: { onClose(): void }) {
   );
 }
 
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? '');
+
+export interface ShortcutGroup {
+  title: string;
+  items: Array<{ keys: string[]; label: string }>;
+}
+
+/** Every keyboard shortcut of the editor, as shown in the shortcuts dialog. `mod` is `Ctrl` or `⌘`. */
+export function shortcutGroups(mod: string = isMac ? '⌘' : 'Ctrl'): ShortcutGroup[] {
+  return [
+    {
+      title: 'General',
+      items: [
+        { keys: ['/'], label: 'Open the command palette' },
+        { keys: [mod, 'K'], label: 'Open the command palette (also while typing)' },
+        { keys: ['?'], label: 'Show this list' },
+        { keys: [mod, 'S'], label: 'Save the draft' },
+        { keys: [mod, 'Z'], label: 'Undo' },
+        { keys: [mod, 'Shift', 'Z'], label: 'Redo' },
+        { keys: [mod, '\\'], label: 'Show or hide both side panels' },
+        { keys: ['Esc'], label: 'Close a dialog or menu, or leave the preview' },
+      ],
+    },
+    {
+      title: 'Selected element',
+      items: [
+        { keys: ['Esc'], label: 'Select the containing element' },
+        { keys: ['Alt', '↑'], label: 'Move up among its siblings' },
+        { keys: ['Alt', '↓'], label: 'Move down among its siblings' },
+        { keys: [mod, 'D'], label: 'Duplicate' },
+        { keys: [mod, 'C'], label: 'Copy' },
+        { keys: [mod, 'V'], label: 'Paste after the selection' },
+        { keys: ['Del'], label: 'Delete' },
+      ],
+    },
+    {
+      title: 'Layers',
+      items: [
+        { keys: ['↑', '↓'], label: 'Move between rows' },
+        { keys: ['←', '→'], label: 'Collapse or expand a row' },
+        { keys: ['Enter'], label: 'Select the row' },
+        { keys: ['F2'], label: 'Rename (or double-click)' },
+        { keys: ['Alt', '↑ ↓'], label: 'Reorder the row' },
+      ],
+    },
+    {
+      title: 'Size and spacing fields',
+      items: [
+        { keys: ['↑', '↓'], label: 'Step the value by 1' },
+        { keys: ['Shift', '↑ ↓'], label: 'Step by 10' },
+        { keys: ['Alt', '↑ ↓'], label: 'Step by 0.1' },
+        { keys: ['Drag the label'], label: 'Scrub the value' },
+      ],
+    },
+    {
+      title: 'Panels and canvas',
+      items: [
+        { keys: ['← →'], label: 'Resize a panel (on its handle); Enter resets it' },
+        { keys: ['Double-click'], label: 'On a panel handle: back to the default width' },
+        { keys: ['Double-click'], label: 'On a text of the page: edit it in place' },
+      ],
+    },
+  ];
+}
+
+export function ShortcutsDialog({ onClose }: { onClose(): void }) {
+  return (
+    <Dialog title="Keyboard shortcuts" size="large" onClose={onClose}>
+      <div className="lme-shortcuts">
+        {shortcutGroups().map((group) => (
+          <section key={group.title} className="lme-shortcuts__group" aria-label={group.title}>
+            <h3 className="lme-shortcuts__title">{group.title}</h3>
+            <dl className="lme-shortcuts__list">
+              {group.items.map((item, index) => (
+                <div key={index} className="lme-shortcuts__row">
+                  <dt>{item.label}</dt>
+                  <dd>
+                    {item.keys.map((key, at) => (
+                      <kbd key={at} className="lme-kbd">
+                        {key}
+                      </kbd>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+    </Dialog>
+  );
+}
+
 export function ExitDialog({ onClose, onExit }: { onClose(): void; onExit(): void }) {
   const { store } = useEditor();
   const busy = useEditorState((state) => state.busy !== 'idle');

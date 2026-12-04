@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link2, Unlink2 } from 'lucide-react';
 import type { ControlProps } from '../context';
 import { IconButton } from '../ui';
+import { lengthText, parseLength, stepLength, unitOf, UNITS } from './unit';
 
 export type Sides = [top: string, right: string, bottom: string, left: string];
 
@@ -65,15 +66,32 @@ interface SidesInputProps {
 }
 
 /** Four side inputs with a link toggle: while linked, typing in one side sets all four. */
-export function SidesInput({ id, sides, unit = 'px', onChange, placeholders }: SidesInputProps) {
+export function SidesInput({ id, sides, unit: defaultUnit = 'px', onChange, placeholders }: SidesInputProps) {
   const [linked, setLinked] = useState(() => sides.every((side) => side === sides[0]));
   // What is being typed; committed with its unit on blur so "1" does not turn into "1px" mid-typing.
   const [draft, setDraft] = useState<{ index: number; text: string } | null>(null);
+  // The unit bare numbers get: the one picked here, else the one the sides already use.
+  const [picked, setPicked] = useState<string | null>(null);
+  const used = sides.map((side) => parseLength(side)?.unit).find(Boolean);
+  const unit = picked ?? used ?? defaultUnit;
 
-  const apply = (index: number, text: string) => {
-    const value = withUnit(text, unit);
+  const write = (index: number, value: string) => {
     const next = (linked ? [value, value, value, value] : sides.map((side, i) => (i === index ? value : side))) as Sides;
     onChange(next);
+  };
+
+  const apply = (index: number, text: string) => write(index, withUnit(text, unit));
+
+  const setUnit = (next: string) => {
+    setPicked(next);
+    setDraft(null);
+    if (!sides.some((side) => parseLength(side))) return;
+    onChange(
+      sides.map((side) => {
+        const parsed = parseLength(side);
+        return parsed ? (parsed.number === 0 ? '0' : `${parsed.number}${next}`) : side;
+      }) as Sides,
+    );
   };
 
   return (
@@ -94,10 +112,42 @@ export function SidesInput({ id, sides, unit = 'px', onChange, placeholders }: S
               apply(index, event.target.value);
             }}
             onBlur={() => setDraft(null)}
+            onKeyDown={(event) => {
+              // Arrow keys step the side: Shift for ten steps, Alt for a tenth.
+              if ((event.key !== 'ArrowUp' && event.key !== 'ArrowDown') || event.metaKey || event.ctrlKey) return;
+              const side = sides[index] ?? '';
+              const from = side || placeholders?.[index] || '';
+              if (from && !parseLength(from) && unitOf(from) !== 'auto') return;
+              event.preventDefault();
+              setDraft(null);
+              write(
+                index,
+                lengthText(
+                  stepLength(parseLength(from) ? from : undefined, event.key === 'ArrowUp' ? 1 : -1, {
+                    shift: event.shiftKey,
+                    alt: event.altKey,
+                    unit,
+                  }),
+                ),
+              );
+            }}
           />
           <span className="lme-sides__name">{label}</span>
         </label>
       ))}
+      <select
+        className="lme-unit__select lme-sides__unit"
+        aria-label="Unit for all sides"
+        title="Unit"
+        value={(UNITS as readonly string[]).includes(unit) && unit !== 'auto' ? unit : 'px'}
+        onChange={(event) => setUnit(event.target.value)}
+      >
+        {UNITS.filter((option) => option !== 'auto').map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
       <IconButton
         label={linked ? 'Sides are linked. Unlink to set each side.' : 'Link all sides'}
         active={linked}

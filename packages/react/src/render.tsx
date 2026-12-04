@@ -1,4 +1,4 @@
-import { Component, createElement, memo, type ComponentType, type ReactNode } from 'react';
+import { Component, createElement, memo, useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import {
   collectDefaults,
   nodeClass,
@@ -7,9 +7,11 @@ import {
   type LoomNode,
   type WidgetDefinition,
 } from '@pageloom/core';
-import { useEditing, useLoom } from './context';
+import { useEditing, useLoom, usePage } from './context';
+import { devWarn, isDev } from './env';
+import { useRegistryVersion } from './registry';
 import { dataAttr, joinClass, metaAttributes } from './util';
-import type { WidgetProps, WidgetRootProps } from './types';
+import type { BoundWidget, MapPropsContext, WidgetProps, WidgetRootProps } from './types';
 
 type AnyDefinition = WidgetDefinition<any, any>;
 
@@ -101,6 +103,71 @@ class WidgetBoundary extends Component<BoundaryProps, BoundaryState> {
   }
 }
 
+const warnedSlots = new Set<string>();
+const quoted = (value: string) => value.replace(/["\\]/g, '\\$&');
+
+interface SpreadViewProps {
+  node: LoomNode;
+  definition: AnyDefinition;
+  props: Record<string, unknown>;
+  rootProps: WidgetRootProps;
+  slots: Record<string, ReactNode>;
+  editing: boolean;
+  children: ReactNode;
+}
+
+/**
+ * A bound host component (`bindComponent`): the renderer supplies the root
+ * element, the component gets its own props, the dropped widgets as `children`
+ * and every named slot as a prop.
+ */
+function SpreadView({ node, definition, props, rootProps, slots, editing, children }: SpreadViewProps) {
+  const { config } = useLoom();
+  const pageKey = usePage()?.pageKey ?? null;
+  const wrapperRef = useRef<HTMLElement | null>(null);
+  const isContainer = !!definition.container;
+  const slotNames = definition.slots ?? [];
+
+  // In the editor (development builds only): tell the developer when the
+  // component does not render a drop area, because the editor cannot offer it then.
+  useEffect(() => {
+    if (!editing || !isDev()) return;
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+    const idAttr = dataAttr(config, 'id');
+    const emptyAttr = dataAttr(config, 'empty');
+    const areas: Array<{ slot: string; nodes: LoomNode[] | undefined }> = [];
+    if (isContainer) areas.push({ slot: 'default', nodes: node.children });
+    for (const slot of slotNames) areas.push({ slot, nodes: node.slots?.[slot] });
+    for (const area of areas) {
+      const first = area.nodes?.[0];
+      const selector = first
+        ? `[${idAttr}="${quoted(first.id)}"]`
+        : `[${emptyAttr}="${quoted(`${node.id}:${area.slot}`)}"]`;
+      const key = `${node.type}:${area.slot}`;
+      if (wrapper.querySelector(selector) || warnedSlots.has(key)) continue;
+      warnedSlots.add(key);
+      devWarn(
+        `the component bound as "${node.type}" does not render ${
+          area.slot === 'default' ? 'its "children"' : `its "${area.slot}" prop`
+        }, so the editor cannot show that drop area. Render it as the direct content of one element.`,
+      );
+    }
+  });
+
+  const mapProps = (definition as BoundWidget<any, any>).mapProps;
+  let componentProps: Record<string, unknown> = props;
+  if (typeof mapProps === 'function') {
+    const context: MapPropsContext = { node, editing, config, pageKey };
+    componentProps = (mapProps(props, context) ?? {}) as Record<string, unknown>;
+  }
+  const Bound = definition.component as ComponentType<any>;
+  const inner = isContainer
+    ? createElement(Bound, { ...componentProps, ...slots }, children)
+    : createElement(Bound, { ...componentProps, ...slots });
+  return createElement(definition.wrapper || 'div', { ...rootProps, ref: wrapperRef }, inner);
+}
+
 function WidgetView({ node, definition }: { node: LoomNode; definition: AnyDefinition }) {
   const { config } = useLoom();
   const editing = useEditing();
@@ -116,11 +183,18 @@ function WidgetView({ node, definition }: { node: LoomNode; definition: AnyDefin
   }
 
   if (definition.propsMode === 'spread') {
-    const Wrapper = definition.wrapper || 'div';
-    const inner = definition.container
-      ? createElement(definition.component as ComponentType<any>, { ...props, ...slots }, children)
-      : createElement(definition.component as ComponentType<any>, { ...props, ...slots });
-    return createElement(Wrapper, rootProps, inner);
+    return (
+      <SpreadView
+        node={node}
+        definition={definition}
+        props={props}
+        rootProps={rootProps}
+        slots={slots}
+        editing={editing}
+      >
+        {children}
+      </SpreadView>
+    );
   }
 
   const widgetProps: WidgetProps<any> = { node, props, children, slots, rootProps, editing };
@@ -131,6 +205,8 @@ function WidgetView({ node, definition }: { node: LoomNode; definition: AnyDefin
 export const NodeRenderer = memo(function NodeRenderer({ node }: { node: LoomNode }) {
   const { config } = useLoom();
   const editing = useEditing();
+  // Widgets can be registered after the first render (lazy modules, plugins).
+  useRegistryVersion(config.registry);
   const definition = config.registry.get(node.type);
   if (!definition || !definition.component) {
     if (!editing) return null;

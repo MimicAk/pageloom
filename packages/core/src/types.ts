@@ -300,6 +300,34 @@ export interface WidgetRegistry {
   get(type: string): WidgetDefinition<any, any> | undefined;
   has(type: string): boolean;
   list(): WidgetDefinition<any, any>[];
+  /** Removes a widget. Returns whether it was registered. */
+  unregister(type: string): boolean;
+  /**
+   * Calls `listener` after every register and unregister, so widgets can be
+   * added while the app is running (lazy-loaded modules, plugins). Returns the
+   * function that stops listening.
+   */
+  subscribe(listener: () => void): () => void;
+  /** Changes on every register and unregister. Usable as a `useSyncExternalStore` snapshot. */
+  getVersion(): number;
+}
+
+/**
+ * A ready-made piece of page (a hero, a pricing row, a footer) that the editor
+ * offers next to the widgets. Inserting it adds `template` as ordinary nodes
+ * that can then be edited like any others.
+ */
+export interface BlockDefinition {
+  id: string;
+  title: string;
+  description?: string;
+  /** Group shown in the editor's block library, e.g. `Hero`, `Features`, `Pricing`. */
+  category?: string;
+  /** Icon name (lucide). */
+  icon?: string;
+  keywords?: string[];
+  /** One node, or several that are inserted one after another. */
+  template: NodeTemplate | NodeTemplate[];
 }
 
 export interface LoomConfigInput {
@@ -308,6 +336,7 @@ export interface LoomConfigInput {
   widgets?: WidgetDefinition<any, any>[];
   categories?: WidgetCategory[];
   tokens?: DesignTokens;
+  blocks?: BlockDefinition[];
 }
 
 export interface LoomConfig {
@@ -316,6 +345,7 @@ export interface LoomConfig {
   registry: WidgetRegistry;
   categories: WidgetCategory[];
   tokens: DesignTokens;
+  blocks: BlockDefinition[];
 }
 
 // ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import type { AriaAttributes, ComponentType, ReactNode } from 'react';
-import type { ControlField, LoomNode, WidgetDefinition } from '@pageloom/core';
+import type { ControlField, LoomConfig, LoomNode, WidgetDefinition } from '@pageloom/core';
 
 /** Attributes the renderer builds for a node. Widgets spread them on their root element. */
 export type WidgetRootProps = {
@@ -24,6 +24,24 @@ export interface WidgetProps<P = Record<string, unknown>> {
 
 /** A widget definition whose component is a React component in `node` mode. */
 export type LoomWidget<P = Record<string, unknown>> = WidgetDefinition<P, ComponentType<WidgetProps<P>>>;
+
+/** Second argument of a bound component's `mapProps`. */
+export interface MapPropsContext {
+  node: LoomNode;
+  /** True inside the editor's canvas. */
+  editing: boolean;
+  config: LoomConfig;
+  /** Key of the page being rendered, or null outside a page. */
+  pageKey: string | null;
+}
+
+/**
+ * What `bindComponent` returns: a `spread` mode widget definition. `C` is the
+ * component's props, `P` the stored props (the same unless `mapProps` is used).
+ */
+export type BoundWidget<C, P = C> = WidgetDefinition<P, ComponentType<C>> & {
+  mapProps?: (props: P, context: MapPropsContext) => Omit<C, 'children'>;
+};
 
 /** A control schema whose field names are checked against the props type `P`. */
 export type ControlsFor<P> =

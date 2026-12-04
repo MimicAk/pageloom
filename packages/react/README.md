@@ -223,9 +223,44 @@ export const loom = defineLoom({ widgets: [...builtinWidgets, productCard] });
 The stored values are passed as the component's own props. `controls` and `defaultProps` are
 checked against the component's prop types, so a typo in a control name is a compile error. The
 renderer wraps the component in an element (`wrapper`, default `div`) that carries the node's id,
-classes and styles. With `container: true` dropped widgets arrive as `children`; each name in
-`slots` arrives as a prop of that name. Bound components appear under "Your components" in the
-editor.
+classes and styles. Bound components appear under "Your components" in the editor.
+
+More of the binding API, all covered in the
+**[custom components guide](../../docs/CUSTOM-COMPONENTS.md)**:
+
+| | |
+|---|---|
+| `container: true` | widgets dropped into the component arrive as `children` |
+| `slots: ['header', 'aside']` | each named drop area arrives as a prop of that name |
+| `mapProps(props, context)` | turns stored values into the component's props; with `mediaSrc`, `mediaProps`, `linkProps` for `media` and `link` values |
+| `bindLazyComponent(() => import('./Chart'), { ..., fallback })` | the component's code is loaded on first use; the server renders the fallback |
+| `definePlugin({ name, widgets, blocks, categories })`, `withPlugins(input, plugins)` | bundle widgets and merge them into `defineLoom`'s input (on duplicates the last wins, with a warning in development) |
+| `registerWidget(config, widget)`, `unregisterWidget(config, type)`, `registerPlugin(config, plugin)` | add and remove widgets while the app runs; pages on screen update |
+| `useRegisteredWidgets(config?)` | the current widget list, as a hook |
+
+A component that takes children must render them as the only content of one element, without
+wrapping the individual children: the editor finds drop areas by the parent element of the child
+nodes.
+
+```tsx
+const panel = bindComponent(Panel, {
+  type: 'app/panel',
+  title: 'Panel',
+  container: true,
+  controls: { heading: { type: 'text', label: 'Heading' } },
+});
+
+const hero = bindComponent(Hero, {
+  type: 'app/hero',
+  title: 'Hero',
+  controls: { heading: { type: 'text' }, image: { type: 'media' }, link: { type: 'link' } },
+  mapProps: (stored: { heading: string; image: MediaValue | null; link: LinkValue | null }) => ({
+    heading: stored.heading,
+    src: mediaSrc(stored.image),
+    ...linkProps(stored.link),
+  }),
+});
+```
 
 For full control over the root element, write a widget in node mode:
 
@@ -247,10 +282,50 @@ export const badge = defineWidget<{ label: string }>({
 
 ## Built-in widgets
 
-`builtinWidgets` contains: `container`, `grid`, `spacer`, `heading`, `text`, `button`, `image`,
-`icon`, `icon-box`, `divider`, `alert`, `testimonial`, `progress`, `social-icons`, `html`, `video`,
-`gallery`, `carousel`, `tabs`, `accordion`, `counter`, `form`, `nav-menu`. Each is also exported by
-name (`heading`, `iconBox`, `navMenu`, ...), so you can register a subset.
+`builtinWidgets` contains 63 widgets, in palette order:
+
+| Category | Widgets |
+|---|---|
+| Layout (`layout`) | `section`, `container`, `columns`, `grid`, `spacer` |
+| Basic (`basic`) | `heading`, `text`, `button`, `image`, `icon`, `icon-box`, `divider`, `alert`, `testimonial`, `progress`, `social-icons`, `html` |
+| Content (`content`) | `card`, `icon-list`, `image-box`, `blockquote`, `badge`, `stats`, `steps`, `timeline`, `team-member`, `star-rating`, `table`, `code-block`, `read-more`, `tooltip-text` |
+| Media (`media`) | `video`, `gallery`, `carousel`, `audio`, `map`, `embed`, `hotspot`, `image-compare` |
+| Interactive (`interactive`) | `tabs`, `accordion`, `toggle`, `faq`, `modal`, `off-canvas`, `counter`, `form`, `nav-menu` |
+| Marketing (`marketing`) | `call-to-action`, `price-table`, `price-list`, `flip-box`, `countdown`, `animated-headline`, `logo-strip`, `marquee`, `newsletter`, `share-buttons` |
+| Navigation (`navigation`) | `table-of-contents`, `breadcrumbs`, `search-form`, `back-to-top`, `anchor` |
+
+Each is also exported by name in camel case (`heading`, `iconBox`, `navMenu`, `callToAction`,
+`tableOfContents`, ...), so you can register a subset.
+
+`content`, `marketing` and `navigation` are categories this package adds. Pass
+`builtinCategories` to `defineLoom` so the palette shows their titles:
+
+```ts
+import { builtinBlocks, builtinCategories, builtinWidgets } from '@pageloom/react';
+
+export const loom = defineLoom({
+  widgets: builtinWidgets,
+  categories: builtinCategories,
+  blocks: builtinBlocks,
+});
+```
+
+### Blocks
+
+`builtinBlocks` is a library of 20 ready-made sections for the editor's block library, built only
+from the built-in widgets: `hero-centered`, `hero-split`, `hero-background`, `features-three`,
+`features-four`, `steps-row`, `content-image-right`, `content-image-left`, `stats-row`,
+`logo-strip`, `testimonial-single`, `testimonials-three`, `pricing-three`, `cta-band`, `cta-dark`,
+`newsletter`, `faq`, `team-grid`, `contact`, `footer-columns`. Their categories
+(`builtinBlockCategories`) are Hero, Features, Content, Social proof, Pricing, Call to action,
+FAQ, Team, Contact and Footer.
+
+The blocks set no font and almost no colour (tints are translucent grey, pictures are grey
+placeholders), so they take on the look of the page they are dropped into. Each one carries
+`tablet` and `mobile` styles for the default breakpoints; with other breakpoint ids, adjust those
+in the editor after inserting. Add your own blocks next to them: `blocks: [...builtinBlocks, myBlock]`.
+
+### Notes on the widgets
 
 - **Layout.** `container` is a flex box (direction, wrap, justify, align, gap, boxed content
   width, HTML tag, optional link). `grid` has a `columns` prop; set a different
@@ -264,9 +339,29 @@ name (`heading`, `iconBox`, `navMenu`, ...), so you can register a subset.
 - **`html`** output is sanitised unless the provider has `allowRawHtml`.
 - **`nav-menu`** folds into a menu button below the breakpoint chosen in its settings. The choices
   are the breakpoint ids `mobile` and `tablet` (plus always / never).
-- **Accessibility.** Tabs, accordion, carousel, gallery viewer, nav menu and form follow the
-  WAI-ARIA patterns for their roles, with keyboard support (arrow keys, Home / End, Escape) and
-  visible focus. Animation respects `prefers-reduced-motion`.
+- **`columns`** has preset width ratios (`1-1`, `2-1`, `1-2-1`, ...) and a "stack below"
+  breakpoint; `section` is a full-width band with a boxed inner width; `card` is a container with
+  optional image, title and text.
+- **`modal` and `off-canvas`** are containers: drop their content into them in the editor, where
+  they are shown open and in place. On the live page the dialog is rendered into `document.body`
+  while open, traps focus, closes on Escape and returns focus to what opened it. Besides their own
+  button, any link to `#<name>` opens them when "Open from links to" is set to that name.
+- **`countdown`** counts to a date and time in the visitor's time zone unless the value carries an
+  offset. The server renders placeholders; the numbers appear in the browser.
+- **`table-of-contents`** lists the headings of the page it is on, in the browser, gives headings
+  without an id one, and follows later changes.
+- **`faq`** and **`breadcrumbs`** add schema.org structured data (`FAQPage`, `BreadcrumbList`) on
+  the live page; switch it off per widget.
+- **`map`** uses a keyless Google Maps embed address and can wait for a click before loading it.
+  **`embed`** accepts `https` addresses only and always sandboxes the frame: it cannot navigate
+  the page around it.
+- **`newsletter`** submits like a `form` (see [Forms](#forms)), with `formName` set in its settings.
+- **`table`** rows are written as cells separated by `|` (write `\|` for a literal bar).
+- **Accessibility.** Tabs, accordion, toggle, FAQ, carousel, gallery viewer, nav menu, form,
+  modal, off-canvas, image compare (a `slider`: arrow keys, Shift, Page Up / Down, Home / End),
+  flip box, hotspots and tooltips follow the WAI-ARIA patterns for their roles, with keyboard
+  support and visible focus. Animation (marquee, logo strip, animated headline, flip box, the
+  overlays) respects `prefers-reduced-motion`.
 
 ### Theming
 

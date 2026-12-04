@@ -123,3 +123,106 @@ body {
   margin: 0;
   padding-left: 18px;
 }
+
+/* Components bound in loom.config.tsx */
+.feature-panel {
+  border-radius: 16px;
+  padding: 28px;
+  border: 1px solid #e5e1d8;
+  background: #fff;
+}
+.feature-panel--tinted {
+  background: #f4efe6;
+  border-color: transparent;
+}
+.feature-panel__heading {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+.feature-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e5e1d8;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+a.profile-card:hover {
+  border-color: #0f766e;
+}
+.profile-card__avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.profile-card__avatar--empty {
+  display: grid;
+  place-items: center;
+  background: #14213d;
+  color: #fff;
+  font-weight: 600;
+}
+.profile-card__text {
+  display: flex;
+  flex-direction: column;
+}
+.profile-card__text span {
+  color: #5c677d;
+  font-size: 0.9rem;
+}
+
+.usage-chart {
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #e5e1d8;
+  border-radius: 14px;
+  background: #fff;
+}
+.usage-chart--loading {
+  min-height: 180px;
+  background: #f4efe6;
+}
+.usage-chart__title {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.usage-chart__bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.usage-chart__row {
+  display: grid;
+  grid-template-columns: 4rem 1fr 3rem;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.usage-chart__track {
+  height: 10px;
+  border-radius: 5px;
+  background: #eee9df;
+  overflow: hidden;
+}
+.usage-chart__bar {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+.usage-chart__value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

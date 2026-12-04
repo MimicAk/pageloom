@@ -4,6 +4,60 @@ The visual editor for Pageloom: a full-screen React component that edits a page 
 place. The page itself runs in an iframe, rendered by your own route with `@pageloom/react`, so
 what you edit is the real page with your real components and styles.
 
+## What is in it
+
+- **Empty page**: a start card with layout choices (1 to 4 columns, sidebar left or right) and the
+  block library. Layouts use the `columns` widget when the config has one the editor understands
+  (a `layout` option named by the ratios, such as `1-1-1`, or a column count); otherwise they are
+  built from plain `container` nodes with flex styles, stacked on the narrowest breakpoint.
+- **Left panel**, three tabs:
+  - **Add**: every widget of `config.registry`, grouped by `config.categories`, live (a widget
+    registered after the editor mounted appears at once). Collapsible categories with counts,
+    fuzzy search over title, keywords and description with the match highlighted, favourites
+    (star on hover) and recently used, grid or list density. Click adds after the selection,
+    drag places it.
+  - **Blocks**: `config.blocks` grouped by category, with a wireframe thumbnail drawn from each
+    template (nothing is rendered live). Click or drag to insert. "Save selection" stores any
+    node as a block of the user's own ("My blocks": rename, delete, export and import as JSON).
+    "Browse all blocks" opens the same list as a large dialog with a category list.
+  - **Layers**: the page as a tree with type icons. Search, expand and collapse all, rename on
+    double-click, hide and lock toggles, drag to reorder with drop lines and auto-scroll. A
+    selection made on the canvas opens the branches above it and scrolls its row into view.
+- **Canvas**: hover and selection frames with a name tag (a different colour for host components
+  bound with `propsMode: 'spread'` and for editable parts of the page's code); a toolbar on the
+  selection (drag, move up and down, parent, duplicate, wrap in container, delete, more) that sits
+  above the element, below it when the element is at the top of the page, and inside its top
+  right corner when it fills the viewport; "+" buttons between siblings and at the end of
+  containers that open quick insert at that place; a breadcrumb of the selection's ancestors
+  under the canvas; drag handles on both edges for a custom width with a live pixel readout.
+- **Right panel**: Content, Style and Advanced tabs with a filter field over the controls,
+  sections that remember open or closed per widget type, "reset to default" on changed values,
+  markers for the breakpoints (and hover) that also set a style value, and size fields with a
+  unit picker (`px % rem em vw vh auto`), arrow-key stepping and scrubbing on the label.
+- **Top bar**: save state (saved, saving, unsaved, error with retry), breakpoints, undo and redo,
+  zoom (fit, 50 to 150%), panel toggles, theme switch, shortcuts, earlier versions, preview,
+  save and publish. Toasts confirm saves and publishes and offer Undo after a delete or an
+  inserted block.
+- **Command palette** (`/` or `Ctrl/Cmd+K`): every command above plus "Insert X" for each widget
+  and block.
+
+Both side panels resize by their inner edge (double-click resets) and collapse. Below 1024px
+they open over the canvas instead of beside it, one at a time, from the buttons in the top bar.
+
+### Remembered in the browser
+
+Everything is under `lme-` keys in `localStorage`; all access is wrapped in `try/catch`, so the
+editor works the same (without remembering) where storage is unavailable.
+
+| Key | Holds |
+| --- | --- |
+| `lme-palette` | Collapsed categories, favourites, recently used widgets, grid or list |
+| `lme-panels` | Panel widths and whether each panel is open |
+| `lme-sections` | Open or closed right-panel sections, per widget type |
+| `lme-theme` | The theme picked with the switch in the top bar |
+| `lme-user-blocks` | The user's own blocks |
+| `lme-clipboard` | The copied element, so that paste works between pages |
+
 ## Mounting the editor in a host app
 
 You need two routes on the same origin:
@@ -54,7 +108,8 @@ only (it uses `window`); with a server-rendering framework, load it without SSR.
 | `title` | `string` | Optional. Top-bar title. Defaults to the document title, then the page key. |
 | `controls` | `Record<string, ControlComponent>` | Optional. Control types for this editor only (see below). |
 | `autosaveDelay` | `number` | Optional. Milliseconds of quiet before the draft is saved. `0` turns autosave off. Default `3000`. |
-| `theme` | `'light' \| 'dark' \| 'auto'` | Optional. `auto` (default) follows the system. |
+| `theme` | `'light' \| 'dark' \| 'auto'` | Optional. `auto` (default) follows the system. This is the starting value: once the user picks a theme with the switch in the top bar, that choice (kept in `lme-theme`) wins. |
+| `onThemeChange` | `(theme) => void` | Optional. Called when the user picks a theme with the switch. |
 | `className` | `string` | Optional. Added to the editor's root element. |
 
 ### What the page must provide
@@ -75,24 +130,37 @@ nothing else on the page.
 - If the draft was changed somewhere else in the meantime (HTTP 409 / `LoomError` code
   `conflict`), the editor keeps the user's work and offers to load the newer version or to save
   over it.
-- Any other failure shows the error with "Try again"; nothing is lost.
+- Any other failure shows the error with "Try again" (and a "Retry" next to the save state in
+  the top bar); nothing is lost.
+- A manual save or publish is confirmed with a toast. Autosave stays quiet.
 - Leaving the tab with unsaved changes triggers the browser's own confirmation.
 
 ### Keyboard
 
 | Keys | Action |
 | --- | --- |
+| `/` | Command palette |
+| `Ctrl/Cmd+K` | Command palette, also while typing in a field |
+| `?` | Keyboard shortcuts |
+| `Ctrl/Cmd+\` | Hide both side panels, or show them |
 | `Ctrl/Cmd+Z`, `Shift+Ctrl/Cmd+Z` (or `Ctrl+Y`) | Undo, redo |
 | `Ctrl/Cmd+S` | Save draft |
 | `Ctrl/Cmd+D` | Duplicate the selection |
 | `Ctrl/Cmd+C`, `Ctrl/Cmd+V` | Copy, paste (also between pages) |
-| `Delete` / `Backspace` | Delete the selection |
-| `Escape` | Select the parent, then clear the selection |
-| Click a palette item | Adds it after the selection (the keyboard alternative to dragging) |
-| `Alt+↑` / `Alt+↓` in Layers | Move the element up or down |
-| `F2` in Layers | Rename |
+| `Delete` / `Backspace` | Delete the selection (a toast offers Undo) |
+| `Alt+↑` / `Alt+↓` | Move the selection up or down among its siblings (also in Layers) |
+| `Escape` | Select the parent, then clear the selection; leaves the preview; closes a dialog, menu or popover |
+| Click a palette item or a block | Adds it after the selection (the keyboard alternative to dragging) |
+| `↑` `↓` `Enter` `Esc` in the command palette and quick insert | Move, run or insert, close |
+| `↑` `↓` `←` `→` `Home` `End` in Layers | Move between rows, collapse and expand |
+| `F2` in Layers (or double-click) | Rename |
+| `↑` / `↓` in a size or spacing field | Step by 1 (`Shift`: 10, `Alt`: 0.1; `rem` and `em` step by 0.1) |
+| Drag the label of a size field | Scrub the value |
+| `←` `→` `Home` `End` on a panel handle, `Enter` | Resize the panel, reset its width |
+| `←` `→` on a canvas edge handle (`Shift`: larger steps) | Set a custom canvas width |
 
-Shortcuts work while focus is in the page too, and never while typing in a field.
+Shortcuts work while focus is in the page too, and never while typing in a field (except
+`Ctrl/Cmd+K`, `Ctrl/Cmd+S` and `Ctrl/Cmd+\`).
 
 ### Theming
 
@@ -105,17 +173,24 @@ properties. Override them on `.lme-root` (or pass `className` and scope to that)
   --lme-accent-strong: #5b21b6;
   --lme-accent-soft: #ede9fe;
   --lme-radius: 4px;
-  --lme-left-width: 300px;
-  --lme-right-width: 340px;
 }
 ```
 
 Main tokens: `--lme-bg`, `--lme-surface`, `--lme-raised`, `--lme-sunken`, `--lme-border`,
 `--lme-border-strong`, `--lme-text`, `--lme-muted`, `--lme-accent`, `--lme-accent-strong`,
 `--lme-accent-soft`, `--lme-on-accent`, `--lme-danger`, `--lme-warning`, `--lme-radius`,
-`--lme-font`, `--lme-mono`, `--lme-topbar-height`, `--lme-left-width`, `--lme-right-width`.
+`--lme-font`, `--lme-mono`, `--lme-topbar-height`, and for the canvas `--lme-component` (host
+components) and `--lme-editable` (editable parts of the page's code). The type scale is
+`--lme-text-xs`, `--lme-text-s`, `--lme-text-l` around the 13px base.
 Dark values apply under `.lme-root[data-theme='dark']`, and under `data-theme='auto'` when the
 system prefers dark.
+
+`--lme-left-width` and `--lme-right-width` are set by the editor from the widths the user
+dragged (left 220 to 480px, default 280; right 260 to 560px, default 320), so overriding them
+in CSS no longer has an effect.
+
+Motion is switched off under `prefers-reduced-motion`, and focus rings and the canvas frames
+have `forced-colors` fallbacks.
 
 ## Adding a custom control
 
@@ -187,6 +262,19 @@ Inside a control you can use `useEditor()` for the config, data source and store
 For hosts that build their own shell or test against the editor: `createEditorStore`,
 `attachAutosave`, `isDirty`, `createBridge`, `installBridge`, `canvasAttrs`, `buildCanvasUrl`,
 `builtinControls`, `resolveControl`, `listControlTypes`.
+
+Added with the block library and the new chrome:
+
+| Export | What it is |
+| --- | --- |
+| `createShell`, `createActions`, `useShell` | The editor chrome state (left tab, open dialog or popover, toasts, zoom, custom width, panels) and the store operations that give feedback (`insertWidget`, `insertBlock`, `deleteNode`, `save`, `publish`, ...). `useEditor()` now also returns `shell` and `actions`. |
+| `addUserBlock`, `renameUserBlock`, `deleteUserBlock`, `listUserBlocks`, `exportUserBlocks`, `importUserBlocks`, `USER_BLOCKS_KEY`, `USER_BLOCK_CATEGORY` | The user's own blocks in `localStorage`. The export format is `{ "format": "pageloom-blocks", "version": 1, "blocks": [...] }`; import also takes a bare array of blocks or a single block, and skips what is already saved. |
+| `nodeToTemplate`, `layoutTemplate` | A node as a `NodeTemplate` (ids dropped); the template behind a layout choice of the empty page. |
+| `UnitInput`, `parseLength`, `parseLengthInput`, `formatLength`, `stepLength`, `UNITS` | The size field with a unit picker and its parsing and stepping, for custom controls. |
+| `placeToolbar` | Where a toolbar goes next to an element's box (above, below, inside), kept inside the viewport. |
+
+The store gained `insertTemplate` / `canInsertTemplate` (a block as one undo step), `moveBy` /
+`canMoveBy`, `wrapInContainer` / `canWrapInContainer`, `toggleLocked` and `defaultPlacement`.
 
 ## Development
 

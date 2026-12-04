@@ -22,6 +22,7 @@ export {
   useEditor,
   useEditorOptional,
   useEditorState,
+  useShell,
   type ContextMenuRequest,
   type ControlComponent,
   type ControlProps,
@@ -40,3 +41,37 @@ export {
 } from './store';
 export { createBridge, installBridge } from './bridge';
 export { canvasAttrs, type CanvasAttrs } from './dom';
+
+// Editor chrome: dialogs, toasts, zoom, and store operations that give feedback (toasts, undo).
+export {
+  createActions,
+  createShell,
+  type EditorActions,
+  type LeftTab,
+  type Overlay,
+  type Shell,
+  type ShellState,
+  type Toast,
+  type Zoom,
+} from './shell';
+
+// Block library: the user's own blocks, kept in this browser.
+export {
+  addUserBlock,
+  deleteUserBlock,
+  exportUserBlocks,
+  importUserBlocks,
+  layoutTemplate,
+  listUserBlocks,
+  nodeToTemplate,
+  renameUserBlock,
+  USER_BLOCK_CATEGORY,
+  USER_BLOCKS_KEY,
+  type ImportResult,
+  type LayoutId,
+  type UserBlock,
+} from './blocks';
+
+// Size input with a unit picker, for custom controls.
+export { formatLength, parseLength, parseLengthInput, stepLength, UnitInput, UNITS, type Length, type Unit } from './controls/unit';
+export { placeToolbar, type BarPlacement } from './canvas/placement';

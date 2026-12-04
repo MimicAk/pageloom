@@ -1,6 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { normalizeControls } from '@pageloom/core';
-import { useEditor, useEditorState } from '../context';
+import { useEditor, useEditorState, useShell } from '../context';
 import { elementFor, targetFromElement } from '../dom';
 import { DRAGGING_ATTR } from '../drag';
 import { fitScale } from '../drop';
@@ -9,6 +17,8 @@ import { handleShortcut } from '../keyboard';
 import { findField, nodeTitle } from '../selectors';
 import { locate } from '../store';
 import { cx } from '../ui';
+import { Breadcrumb } from './Breadcrumb';
+import { Onboarding } from './Onboarding';
 import { Overlays } from './Overlays';
 
 export const PREVIEW_ATTR = 'data-lme-preview';
@@ -26,14 +36,30 @@ export function canvasCss(attrs: { empty: string }, accent: string): string {
     `html[${PREVIEW_ATTR}] ${empty}{display:none}`,
     `[${EDITING_ATTR}]{outline:2px solid ${accent};outline-offset:2px;cursor:text;-webkit-user-select:text;user-select:text}`,
     `html[${DRAGGING_ATTR}],html[${DRAGGING_ATTR}] *{cursor:grabbing !important;-webkit-user-select:none !important;user-select:none !important}`,
+    `html[${DRAGGING_ATTR}="blocked"],html[${DRAGGING_ATTR}="blocked"] *{cursor:not-allowed !important}`,
   ].join('\n');
 }
 
 /** The canvas: the host's page in a same-origin iframe, sized to the active breakpoint, with the overlays on top. */
 export function Canvas({ src }: { src: string }) {
   const env = useEditor();
-  const { store, config, canvas, drag, openContextMenu } = env;
+  const { store, config, canvas, drag, openContextMenu, shell } = env;
   const breakpoint = useEditorState((state) => state.breakpoint);
+  const zoom = useShell((state) => state.zoom);
+  const customWidth = useShell((state) => state.customWidth);
+  const emptyPage = useEditorState(
+    (state) =>
+      state.hasRootArea &&
+      state.document.root.length === 0 &&
+      Object.keys(state.regions).length === 0 &&
+      Object.keys(state.editables).length === 0,
+  );
+  const dragging = useSyncExternalStore(
+    drag.subscribe,
+    () => drag.getState().active,
+    () => false,
+  );
+  const [sizing, setSizing] = useState(false);
   const preview = useEditorState((state) => state.preview);
   const canvasReady = useEditorState((state) => state.canvasReady);
   const selection = useEditorState((state) => state.selection);
@@ -45,8 +71,8 @@ export function Canvas({ src }: { src: string }) {
   const [blocked, setBlocked] = useState(false);
   const [editing, setEditing] = useState(false);
   const editingElement = useRef<HTMLElement | null>(null);
-  const live = useRef({ preview });
-  live.current = { preview };
+  const live = useRef({ preview, env });
+  live.current = { preview, env };
 
   useLayoutEffect(() => {
     const element = stage.current;
@@ -70,11 +96,92 @@ export function Canvas({ src }: { src: string }) {
   const definition = config.breakpoints.find((b) => b.id === breakpoint) ?? config.breakpoints[0];
   const isBase = definition?.id === config.breakpoints[0]?.id;
   const previewWidth = definition?.previewWidth ?? 1280;
-  // The base breakpoint uses all the room there is; narrower ones keep their own width.
-  const width = isBase ? Math.max(previewWidth, available.width) : previewWidth;
-  const scale = available.width > 0 ? fitScale(width, available.width) : 1;
+  const fixedScale = zoom === 'fit' ? null : zoom / 100;
+  // The base breakpoint uses all the room there is; narrower ones, and a width set by hand, keep their own.
+  const fill = isBase && customWidth === null;
+  const width = customWidth ?? (fill ? Math.max(previewWidth, available.width / (fixedScale ?? 1)) : previewWidth);
+  const scale = fixedScale ?? (available.width > 0 ? fitScale(width, available.width) : 1);
   const height = available.height > 0 ? available.height / scale : 600;
   canvas.scale = scale;
+
+  // A width set by hand belongs to the breakpoint it was set on.
+  useEffect(() => {
+    shell.setCustomWidth(null);
+  }, [breakpoint, shell]);
+
+  /** Dragging an edge of the canvas sets its width; the canvas stays centred, so it grows on both sides. */
+  const startSizing = (side: 'left' | 'right') => (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const handle = event.currentTarget;
+    const root = handle.closest('.lme-root');
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    const startWidth = width;
+    const startScale = scale;
+    let frame = 0;
+    let pending = startWidth;
+    try {
+      handle.setPointerCapture(pointerId);
+    } catch {
+      /* keep going without capture */
+    }
+    root?.setAttribute('data-resizing', '');
+    setSizing(true);
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointerId) return;
+      const delta = (move.clientX - startX) * (side === 'right' ? 1 : -1);
+      pending = startWidth + (delta * 2) / startScale;
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          shell.setCustomWidth(pending);
+        });
+      }
+    };
+    const onUp = (up: PointerEvent) => {
+      if (up.pointerId !== pointerId) return;
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+      if (frame) cancelAnimationFrame(frame);
+      if (pending !== startWidth) shell.setCustomWidth(pending);
+      root?.removeAttribute('data-resizing');
+      setSizing(false);
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
+  };
+
+  const onEdgeKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = event.shiftKey ? 50 : 10;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      shell.setCustomWidth(Math.round(width) + (event.key === 'ArrowRight' ? step : -step));
+    } else if (event.key === 'Enter' || event.key === 'Escape') {
+      event.preventDefault();
+      shell.setCustomWidth(null);
+    }
+  };
+
+  const edge = (side: 'left' | 'right') => (
+    <div
+      className={cx('lme-frame__edge', `lme-frame__edge--${side}`)}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Canvas width"
+      aria-valuenow={Math.round(width)}
+      aria-valuemin={240}
+      aria-valuemax={3840}
+      aria-valuetext={`${Math.round(width)} pixels`}
+      tabIndex={side === 'right' ? 0 : -1}
+      title="Drag to set the canvas width. Double-click to reset."
+      onPointerDown={startSizing(side)}
+      onDoubleClick={() => shell.setCustomWidth(null)}
+      onKeyDown={onEdgeKey}
+    />
+  );
 
   // Listeners on the canvas document. Re-attached when the iframe loads a new document.
   useEffect(() => {
@@ -175,7 +282,7 @@ export function Canvas({ src }: { src: string }) {
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      handleShortcut(event, store);
+      handleShortcut(event, store, live.current.env);
     };
     const onDragStart = (event: Event) => {
       if (!live.current.preview) event.preventDefault();
@@ -235,52 +342,82 @@ export function Canvas({ src }: { src: string }) {
     return () => clearTimeout(timer);
   }, [loaded, canvasReady]);
 
+  const percent = Math.round(scale * 100);
+
   return (
-    <div className={cx('lme-stage', !isBase && 'lme-stage--device')} ref={stage}>
-      <div className="lme-frame" style={{ width: Math.round(width * scale), height: available.height > 0 ? available.height : undefined }}>
-        <iframe
-          ref={(element) => {
-            canvas.iframe = element;
-          }}
-          className="lme-frame__iframe"
-          title="Page preview"
-          src={src}
-          style={{ width, height, transform: scale === 1 ? undefined : `scale(${scale})` }}
-          onLoad={() => {
-            setLoaded(true);
-            setEpoch((value) => value + 1);
-          }}
-        />
-        {preview ? null : <Overlays suspended={editing} />}
-        {blocked ? (
-          <div className="lme-frame__notice" role="alert">
-            <strong>The page preview cannot be edited.</strong>
-            <p>
-              The preview address must be on the same origin (protocol, host and port) as the editor. Check the
-              <code> previewUrl </code> given to the editor.
-            </p>
-          </div>
-        ) : !canvasReady ? (
-          <div className="lme-frame__notice" role="status">
-            {slow ? (
-              <>
-                <strong>The page loaded but did not connect to the editor.</strong>
-                <p>
-                  The page at the preview address has to render this page key with <code>LoomPage</code> or
-                  <code> EditablePage</code> inside <code>LoomProvider</code>.
-                </p>
-              </>
-            ) : (
-              <span className="lme-spinner" aria-label="Loading the page" />
-            )}
-          </div>
-        ) : null}
+    <div className="lme-canvas">
+      <div className={cx('lme-stage', !fill && 'lme-stage--device')} ref={stage}>
+        {/* The wrap is as large as the scaled page; the frame clips the unscaled iframe box, the edge handles sit outside it. */}
+        <div className="lme-framewrap" style={{ width: Math.round(width * scale), height: available.height > 0 ? available.height : undefined }}>
+        <div className="lme-frame" style={{ width: Math.round(width * scale), height: available.height > 0 ? available.height : undefined }}>
+          <iframe
+            ref={(element) => {
+              canvas.iframe = element;
+            }}
+            className="lme-frame__iframe"
+            title="Page preview"
+            src={src}
+            style={{ width, height, transform: scale === 1 ? undefined : `scale(${scale})` }}
+            onLoad={() => {
+              setLoaded(true);
+              setEpoch((value) => value + 1);
+            }}
+          />
+          {!preview && canvasReady && !blocked && emptyPage ? <Onboarding dimmed={dragging} /> : null}
+          {preview ? null : <Overlays suspended={editing} />}
+          {blocked ? (
+            <div className="lme-frame__notice" role="alert">
+              <strong>The page preview cannot be edited.</strong>
+              <p>
+                The preview address must be on the same origin (protocol, host and port) as the editor. Check the
+                <code> previewUrl </code> given to the editor.
+              </p>
+            </div>
+          ) : !canvasReady ? (
+            <div className="lme-frame__notice" role="status">
+              {slow ? (
+                <>
+                  <strong>The page loaded but did not connect to the editor.</strong>
+                  <p>
+                    The page at the preview address has to render this page key with <code>LoomPage</code> or
+                    <code> EditablePage</code> inside <code>LoomProvider</code>.
+                  </p>
+                </>
+              ) : (
+                <span className="lme-spinner" aria-label="Loading the page" />
+              )}
+            </div>
+          ) : null}
+        </div>
+          {preview ? null : (
+            <>
+              {edge('left')}
+              {edge('right')}
+              {sizing ? (
+                <output className="lme-frame__size" aria-live="off">
+                  {Math.round(width)}px
+                </output>
+              ) : null}
+            </>
+          )}
+        </div>
       </div>
-      {!isBase || scale < 1 ? (
-        <p className="lme-stage__meta" aria-live="polite">
-          {definition?.label} · {Math.round(width)}px{scale < 1 ? ` · shown at ${Math.round(scale * 100)}%` : ''}
-        </p>
-      ) : null}
+      {preview ? null : (
+        <footer className="lme-canvasbar">
+          <Breadcrumb />
+          <p className="lme-canvasbar__meta" aria-live="polite">
+            {customWidth !== null ? (
+              <button type="button" className="lme-canvasbar__reset" onClick={() => shell.setCustomWidth(null)} title="Back to the width of the breakpoint">
+                Custom width
+              </button>
+            ) : (
+              <span>{definition?.label}</span>
+            )}
+            <span>{Math.round(width)}px</span>
+            <span>{percent}%</span>
+          </p>
+        </footer>
+      )}
     </div>
   );
 }

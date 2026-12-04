@@ -5,6 +5,7 @@ import {
   createHistory,
   createNode,
   duplicateNode as coreDuplicate,
+  instantiateTemplate,
   insertNode,
   moveNode as coreMove,
   normalizeDocument,
@@ -20,6 +21,7 @@ import {
   type NodeLocation,
   type NodeMeta,
   type NodeStyle,
+  type NodeTemplate,
   type PageSettings,
   type Placement,
   type RegionRegistration,
@@ -106,6 +108,23 @@ export interface EditorStore {
   duplicateNode(id: string): string | null;
   renameNode(id: string, label: string): void;
   toggleHidden(id: string): void;
+  toggleLocked(id: string): void;
+  /** Where a new node of `type` would go without an explicit placement (after the selection, else the end of the page). */
+  defaultPlacement(type: string): Placement | null;
+  /**
+   * Inserts one or several templates (a block) as one undo step, one after the other from
+   * `placement` (default: after the selection). Returns the new top-level node ids, or `null`
+   * when a template's type is not registered or may not go there.
+   */
+  insertTemplate(template: NodeTemplate | NodeTemplate[], placement?: Placement): string[] | null;
+  /** Whether `insertTemplate` with the same arguments would succeed. */
+  canInsertTemplate(template: NodeTemplate | NodeTemplate[], placement?: Placement): boolean;
+  /** Moves a node one place up (`-1`) or down (`1`) among its siblings. */
+  moveBy(id: string, delta: -1 | 1): boolean;
+  canMoveBy(id: string, delta: -1 | 1): boolean;
+  /** Puts the node inside a new container that takes its place. Returns the container's id. */
+  wrapInContainer(id: string, containerType?: string): string | null;
+  canWrapInContainer(id: string, containerType?: string): boolean;
 
   /** Sets one prop on a node or an editable override. `undefined` removes it. */
   setProp(target: Selection, name: string, value: unknown, mergeKey?: string): void;
@@ -423,6 +442,54 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
     return next as NodeMeta;
   }
 
+  function templatePlacement(templates: NodeTemplate[], placement?: Placement): Placement | null {
+    const first = templates[0];
+    if (!first) return null;
+    const fits = (target: Placement | null): target is Placement =>
+      !!target && templates.every((template) => canPlaceAt(template.type, target));
+    if (placement) return fits(placement) ? placement : null;
+    // A full-width section belongs at the top level of the page, not inside the
+    // column that happens to be selected: put it after the selection's outermost ancestor.
+    if (first.type === 'section' && state.selection?.kind === 'node') {
+      const location = locate(state.document, state.selection.id);
+      const outermost = location && (location.ancestors[0] ?? location.node);
+      const top = outermost && locate(state.document, outermost.id);
+      const after = top ? placementAt(top, top.index + 1) : null;
+      if (fits(after)) return after;
+    }
+    const target = defaultPlacement(first.type);
+    return fits(target) ? target : null;
+  }
+
+  function stepPlacement(id: string, delta: -1 | 1): Placement | null {
+    const location = locate(state.document, id);
+    if (!location) return null;
+    // Indexes are positions among the current siblings, the moved node included.
+    const index = delta < 0 ? location.index - 1 : location.index + 2;
+    if (index < 0) return null;
+    return placementAt(location, index);
+  }
+
+  /** The container type to wrap `id` in, when wrapping is possible. */
+  function wrapperFor(id: string, containerType?: string): string | null {
+    const location = locate(state.document, id);
+    if (!location || location.node.meta?.locked) return null;
+    const type =
+      containerType ??
+      (config.registry.get('container')?.container
+        ? 'container'
+        : config.registry
+            .list()
+            .find((d) => d.container && !d.hidden && !d.allowedChildren && !d.allowedParents)?.type);
+    if (!type) return null;
+    const wrapper = config.registry.get(type);
+    if (!wrapper?.container) return null;
+    if (wrapper.allowedChildren && !wrapper.allowedChildren.includes(location.node.type)) return null;
+    const allowedParents = config.registry.get(location.node.type)?.allowedParents;
+    if (allowedParents && !allowedParents.includes(type)) return null;
+    return canPlaceAt(type, placementAt(location, location.index)) ? type : null;
+  }
+
   const store: EditorStore = {
     config,
     dataSource,
@@ -637,6 +704,58 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
       const all = config.breakpoints.map((b) => b.id);
       const hidden = all.every((b) => node.meta?.hiddenOn?.includes(b));
       store.setMeta({ kind: 'node', id }, { hiddenOn: hidden ? [] : all });
+    },
+
+    toggleLocked(id) {
+      const node = locate(state.document, id)?.node;
+      if (!node) return;
+      store.setMeta({ kind: 'node', id }, { locked: !node.meta?.locked });
+    },
+
+    defaultPlacement,
+
+    canInsertTemplate(template, placement) {
+      return templatePlacement(Array.isArray(template) ? template : [template], placement) !== null;
+    },
+
+    insertTemplate(template, placement) {
+      const templates = Array.isArray(template) ? template : [template];
+      const target = templatePlacement(templates, placement);
+      if (!target) return null;
+      let document = state.document;
+      const ids: string[] = [];
+      templates.forEach((item, offset) => {
+        const node = instantiateTemplate(config, item);
+        ids.push(node.id);
+        document = insertNode(document, node, { ...target, index: target.index + offset });
+      });
+      commit(document, undefined, { kind: 'node', id: ids[0]! });
+      return ids;
+    },
+
+    canMoveBy(id, delta) {
+      const placement = stepPlacement(id, delta);
+      return !!placement && resolveMove(id, placement) !== null;
+    },
+
+    moveBy(id, delta) {
+      const placement = stepPlacement(id, delta);
+      return !!placement && store.moveNode(id, placement);
+    },
+
+    canWrapInContainer(id, containerType) {
+      return wrapperFor(id, containerType) !== null;
+    },
+
+    wrapInContainer(id, containerType) {
+      const type = wrapperFor(id, containerType);
+      const location = locate(state.document, id);
+      if (!type || !location) return null;
+      const wrapper = createNode(config, type, { children: [] });
+      wrapper.children = [location.node];
+      const placement = placementAt(location, location.index);
+      commit(insertNode(coreRemove(state.document, id), wrapper, placement), undefined, { kind: 'node', id: wrapper.id });
+      return wrapper.id;
     },
 
     setProp(target, name, value, mergeKey) {

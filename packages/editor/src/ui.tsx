@@ -7,9 +7,12 @@ import {
   useState,
   type ButtonHTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
 import { icons, X, type LucideIcon } from 'lucide-react';
+import { highlightParts, type Range } from './fuzzy';
+import { sectionsPref, setSectionOpen, usePref } from './prefs';
 import { iconKey } from './selectors';
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
@@ -71,6 +74,7 @@ interface DialogProps {
 export function Dialog({ title, onClose, children, footer, size = 'medium' }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  useReturnFocus();
 
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -267,19 +271,29 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, idBase }:
   );
 }
 
-/** Collapsible section of a panel. */
+/**
+ * Collapsible section of a panel. With `persistKey` the open state is
+ * remembered in this browser; `forceOpen` keeps it open (while filtering).
+ */
 export function Section({
   title,
   children,
   defaultOpen = true,
   aside,
+  persistKey,
+  forceOpen = false,
 }: {
   title: string;
   children: ReactNode;
   defaultOpen?: boolean;
   aside?: ReactNode;
+  persistKey?: string;
+  forceOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const stored = usePref(sectionsPref);
+  const [local, setLocal] = useState(defaultOpen);
+  const remembered = persistKey ? (stored[persistKey] ?? defaultOpen) : local;
+  const open = forceOpen || remembered;
   const id = useId();
   return (
     <section className={cx('lme-section', open && 'lme-is-open')}>
@@ -289,10 +303,13 @@ export function Section({
           className="lme-section__toggle"
           aria-expanded={open}
           aria-controls={id}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            if (persistKey) setSectionOpen(persistKey, !remembered);
+            else setLocal(!remembered);
+          }}
         >
           <span className="lme-section__chevron" aria-hidden="true" />
-          {title}
+          <span className="lme-section__title">{title}</span>
         </button>
         {aside}
       </h3>
@@ -312,4 +329,141 @@ export function useEvent<A extends unknown[], R>(handler: (...args: A) => R): (.
     ref.current = handler;
   });
   return useCallback((...args: A) => ref.current(...args), []);
+}
+
+/** Puts the focus back where it was when the component that calls this goes away (dialogs, popovers). */
+export function useReturnFocus(): void {
+  useLayoutEffect(() => {
+    const previous = typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
+    return () => {
+      if (!previous || previous === document.body || !previous.isConnected) return;
+      // After the unmount, so the element is not inside something that is being removed.
+      const restore = () => {
+        const active = document.activeElement;
+        if (active && active !== document.body && active.isConnected) return;
+        try {
+          previous.focus({ preventScroll: true });
+        } catch {
+          /* the element can no longer take focus */
+        }
+      };
+      if (typeof queueMicrotask === 'function') queueMicrotask(restore);
+      else restore();
+    };
+  }, []);
+}
+
+/** A text with the matched stretches of a search marked. */
+export function Highlight({ text, ranges }: { text: string; ranges?: Range[] }) {
+  if (!ranges || ranges.length === 0) return <>{text}</>;
+  return (
+    <>
+      {highlightParts(text, ranges).map((part, index) =>
+        part.match ? (
+          <mark key={index} className="lme-mark">
+            {part.text}
+          </mark>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+interface ResizeHandleProps {
+  /** Which panel the handle resizes: dragging away from that panel makes it wider. */
+  side: 'left' | 'right';
+  label: string;
+  width: number;
+  min: number;
+  max: number;
+  onResize(width: number): void;
+  onReset(): void;
+}
+
+/**
+ * Drag handle on the inner edge of a side panel. Pointer drag resizes,
+ * double-click (or Enter) resets, arrow keys resize in steps.
+ */
+export function ResizeHandle({ side, label, width, min, max, onResize, onReset }: ResizeHandleProps) {
+  const [dragging, setDragging] = useState(false);
+  const live = useRef({ width, onResize });
+  live.current = { width, onResize };
+  const sign = side === 'left' ? 1 : -1;
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const handle = event.currentTarget;
+    const root = handle.closest('.lme-root');
+    const pointerId = event.pointerId;
+    const startX = event.clientX;
+    const startWidth = live.current.width;
+    let frame = 0;
+    let pending = startWidth;
+    try {
+      handle.setPointerCapture(pointerId);
+    } catch {
+      /* keep going without capture */
+    }
+    root?.setAttribute('data-resizing', '');
+    setDragging(true);
+    const flush = () => {
+      frame = 0;
+      live.current.onResize(pending);
+    };
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointerId) return;
+      pending = Math.min(max, Math.max(min, startWidth + (move.clientX - startX) * sign));
+      if (!frame) frame = requestAnimationFrame(flush);
+    };
+    const onUp = (up: PointerEvent) => {
+      if (up.pointerId !== pointerId) return;
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+      if (frame) cancelAnimationFrame(frame);
+      live.current.onResize(pending);
+      root?.removeAttribute('data-resizing');
+      setDragging(false);
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const step = event.shiftKey ? 48 : 16;
+    let next: number | null = null;
+    if (event.key === 'ArrowLeft') next = width - step * sign;
+    else if (event.key === 'ArrowRight') next = width + step * sign;
+    else if (event.key === 'Home') next = min;
+    else if (event.key === 'End') next = max;
+    else if (event.key === 'Enter') {
+      event.preventDefault();
+      onReset();
+      return;
+    }
+    if (next === null) return;
+    event.preventDefault();
+    onResize(Math.min(max, Math.max(min, next)));
+  };
+
+  return (
+    <div
+      className={cx('lme-resizer', `lme-resizer--${side}`, dragging && 'lme-is-dragging')}
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuenow={Math.round(width)}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      tabIndex={0}
+      title={`${label}. Drag to resize, double-click to reset.`}
+      onPointerDown={onPointerDown}
+      onDoubleClick={onReset}
+      onKeyDown={onKeyDown}
+    />
+  );
 }

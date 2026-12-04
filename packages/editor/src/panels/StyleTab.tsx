@@ -1,17 +1,17 @@
 import { useState } from 'react';
-import type { StyleDeclarations, StyleGroupId } from '@pageloom/core';
+import type { NodeStyle, StyleDeclarations, StyleGroupId, LoomConfig } from '@pageloom/core';
 import { RotateCcw } from 'lucide-react';
 import { useEditor, useEditorState } from '../context';
 import { ColorInput } from '../controls/color';
 import { AssetPicker } from '../controls/media';
 import { SidesInput, type Sides } from '../controls/spacing';
+import { UnitInput, unitOf, useScrub } from '../controls/unit';
 import type { TargetInfo } from '../selectors';
 import { Button, cx, Section } from '../ui';
 import {
   declarationsFor,
   fieldProperties,
   inheritedDeclarations,
-  parseStyleInput,
   STYLE_GROUPS,
   styleTargetFor,
   type StyleField,
@@ -19,20 +19,56 @@ import {
 
 const text = (value: string | number | undefined): string => (value === undefined ? '' : String(value));
 
+export interface StyleOverride {
+  /** `base`, `hover` or a breakpoint id: what `store.setStyle` takes. */
+  target: string;
+  label: string;
+  /** Breakpoint to switch to; `null` for the hover state. */
+  breakpoint: string | null;
+}
+
+/**
+ * Where else a style field has a value: every breakpoint (and the hover
+ * state) that sets one of `properties`, other than the one being edited.
+ */
+export function styleOverrides(config: LoomConfig, style: NodeStyle | undefined, properties: string[], current: string): StyleOverride[] {
+  const has = (declarations: StyleDeclarations | undefined) =>
+    !!declarations && properties.some((property) => declarations[property] !== undefined);
+  const out: StyleOverride[] = [];
+  config.breakpoints.forEach((breakpoint, index) => {
+    const target = index === 0 ? 'base' : breakpoint.id;
+    if (target === current) return;
+    if (has(index === 0 ? style?.base : style?.responsive?.[breakpoint.id])) {
+      out.push({ target, label: breakpoint.label, breakpoint: breakpoint.id });
+    }
+  });
+  if (current !== 'hover' && has(style?.hover)) out.push({ target: 'hover', label: 'Hover', breakpoint: null });
+  return out;
+}
+
 interface RowProps {
   field: StyleField;
   id: string;
   own: StyleDeclarations;
   inherited: StyleDeclarations;
+  style: NodeStyle | undefined;
+  target: string;
   set(declarations: Record<string, string | number | undefined>): void;
 }
 
-function StyleRow({ field, id, own, inherited, set }: RowProps) {
-  const { config, dataSource } = useEditor();
+function StyleRow({ field, id, own, inherited, style, target, set }: RowProps) {
+  const { config, dataSource, store } = useEditor();
   const [picking, setPicking] = useState(false);
   const properties = fieldProperties(field);
   const isSet = properties.some((property) => own[property] !== undefined);
   const reset = () => set(Object.fromEntries(properties.map((property) => [property, undefined])));
+  const elsewhere = styleOverrides(config, style, properties, target);
+  const scrubProperty = field.kind === 'length' ? field.property : '';
+  const scrub = useScrub({
+    read: () => own[scrubProperty] ?? inherited[scrubProperty],
+    unit: unitOf(own[scrubProperty] ?? inherited[scrubProperty]) || 'px',
+    onChange: (next) => set({ [scrubProperty]: next }),
+  });
 
   let input;
   if (field.kind === 'sides') {
@@ -131,6 +167,17 @@ function StyleRow({ field, id, own, inherited, set }: RowProps) {
           />
         </div>
       );
+    } else if (field.kind === 'length') {
+      input = (
+        <UnitInput
+          id={id}
+          label={field.label}
+          value={value}
+          inherited={inherited[property]}
+          placeholder={fallback || field.placeholder}
+          onChange={(next) => set({ [property]: next })}
+        />
+      );
     } else {
       input = (
         <div className="lme-stack">
@@ -140,10 +187,8 @@ function StyleRow({ field, id, own, inherited, set }: RowProps) {
             type="text"
             spellCheck={false}
             value={text(value)}
-            placeholder={fallback || field.placeholder || (field.kind === 'length' ? 'auto, 24, 50%, 2rem' : '')}
-            onChange={(event) =>
-              set({ [property]: field.kind === 'length' ? parseStyleInput(event.target.value) : event.target.value || undefined })
-            }
+            placeholder={fallback || field.placeholder || ''}
+            onChange={(event) => set({ [property]: event.target.value || undefined })}
           />
           {field.kind === 'image' ? (
             <Button onClick={() => setPicking(true)}>Choose image</Button>
@@ -171,17 +216,42 @@ function StyleRow({ field, id, own, inherited, set }: RowProps) {
             {field.label}
           </span>
         ) : (
-          <label className="lme-field__label" htmlFor={id} id={`${id}__label`}>
+          <label
+            className={cx('lme-field__label', field.kind === 'length' && 'lme-field__label--scrub')}
+            htmlFor={id}
+            id={`${id}__label`}
+            title={field.kind === 'length' ? 'Drag left or right to change the value' : undefined}
+            {...(field.kind === 'length' ? scrub : {})}
+          >
             {field.label}
           </label>
         )}
+        {isSet ? <span className="lme-field__dot" title="Set here" aria-hidden="true" /> : null}
+        {elsewhere.length > 0 ? (
+          <span className="lme-field__marks">
+            {elsewhere.map((override) => (
+              <button
+                key={override.target}
+                type="button"
+                className="lme-field__mark"
+                title={`Also set on ${override.label}. Click to go there.`}
+                aria-label={`${field.label} is also set on ${override.label}. Go there.`}
+                onClick={() => {
+                  if (override.breakpoint) {
+                    store.setStyleState('normal');
+                    store.setBreakpoint(override.breakpoint);
+                  } else store.setStyleState('hover');
+                }}
+              >
+                {override.label.charAt(0).toUpperCase()}
+              </button>
+            ))}
+          </span>
+        ) : null}
         {isSet ? (
-          <>
-            <span className="lme-field__dot" title="Set here" aria-hidden="true" />
-            <button type="button" className="lme-field__reset" onClick={reset} title="Reset" aria-label={`Reset ${field.label}`}>
-              <RotateCcw size={12} aria-hidden="true" />
-            </button>
-          </>
+          <button type="button" className="lme-field__reset" onClick={reset} title="Reset to the inherited value" aria-label={`Reset ${field.label}`}>
+            <RotateCcw size={12} aria-hidden="true" />
+          </button>
         ) : null}
       </div>
       {input}
@@ -189,7 +259,14 @@ function StyleRow({ field, id, own, inherited, set }: RowProps) {
   );
 }
 
-export function StyleTab({ info }: { info: TargetInfo }) {
+const matches = (label: string, query: string): boolean =>
+  query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => label.toLowerCase().includes(word));
+
+export function StyleTab({ info, filter = '', sectionKey }: { info: TargetInfo; filter?: string; sectionKey?: string }) {
   const { store, config } = useEditor();
   const breakpoint = useEditorState((state) => state.breakpoint);
   const styleState = useEditorState((state) => state.styleState);
@@ -200,13 +277,22 @@ export function StyleTab({ info }: { info: TargetInfo }) {
   const breakpointDef = config.breakpoints.find((b) => b.id === breakpoint);
   const isBase = breakpoint === config.breakpoints[0]?.id;
   const allowed = new Set<StyleGroupId>(info.styleGroups);
-  const groups = STYLE_GROUPS.filter((group) => allowed.has(group.id));
+  const filtering = filter.trim() !== '';
+  const groups = STYLE_GROUPS.filter((group) => allowed.has(group.id))
+    .map((group) =>
+      !filtering || matches(group.title, filter)
+        ? group
+        : { ...group, fields: group.fields.filter((field) => matches(`${group.title} ${field.label}`, filter)) },
+    )
+    .filter((group) => group.fields.length > 0);
 
   const set = (declarations: Record<string, string | number | undefined>) =>
     store.setStyles(info.selection, target, declarations);
 
   if (groups.length === 0) {
-    return <p className="lme-empty">This element has no style options.</p>;
+    return (
+      <p className="lme-empty">{filtering ? `No style option matches “${filter.trim()}”.` : 'This element has no style options.'}</p>
+    );
   }
 
   return (
@@ -242,6 +328,8 @@ export function StyleTab({ info }: { info: TargetInfo }) {
           <Section
             key={group.id}
             title={group.title}
+            persistKey={sectionKey ? `${sectionKey}:style:${group.id}` : undefined}
+            forceOpen={filtering}
             defaultOpen={count > 0 || group.id === 'layout' || group.id === 'spacing' || group.id === 'typography'}
             aside={
               count > 0 ? (
@@ -262,11 +350,13 @@ export function StyleTab({ info }: { info: TargetInfo }) {
               {group.fields.map((field, index) =>
                 field.when && !field.when(get) ? null : (
                   <StyleRow
-                    key={`${target}-${index}`}
+                    key={`${target}-${fieldProperties(field).join('-')}`}
                     field={field}
-                    id={`lme-style-${info.id}-${group.id}-${index}`}
+                    id={`lme-style-${info.id}-${group.id}-${fieldProperties(field)[0]}`}
                     own={own}
                     inherited={inherited}
+                    style={info.style}
+                    target={target}
                     set={set}
                   />
                 ),

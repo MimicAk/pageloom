@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { evaluateCondition } from '@pageloom/core';
-import { CornerLeftUp, MousePointerClick } from 'lucide-react';
+import { collectDefaults, evaluateCondition, type ControlField } from '@pageloom/core';
+import { CornerLeftUp, MousePointerClick, Search, X } from 'lucide-react';
 import { useEditor, useEditorState } from '../context';
-import { FieldList } from '../controls/FieldList';
+import { FieldList, fieldLabel } from '../controls/FieldList';
 import { editableInfo, nodeInfo, type TargetInfo } from '../selectors';
 import { locate } from '../store';
 import { Button, IconButton, NamedIcon, Section, Tabs, useEvent } from '../ui';
@@ -11,15 +11,58 @@ import { StyleTab } from './StyleTab';
 
 type TabId = 'content' | 'style' | 'advanced';
 
-function ContentTab({ info }: { info: TargetInfo }) {
-  const { store } = useEditor();
+const sameValue = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+/** Whether a field matches the filter typed above the controls (every word, in the label, name or section title). */
+export function fieldMatches(name: string, field: ControlField, section: string, filter: string): boolean {
+  const words = filter.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = `${fieldLabel(name, field)} ${name} ${section} ${field.description ?? ''}`.toLowerCase();
+  return words.every((word) => haystack.includes(word));
+}
+
+/**
+ * The props of a node that differ from the widget's defaults: these get the
+ * marker and the "reset to default" button.
+ */
+export function changedProps(defaults: Record<string, unknown>, stored: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(stored)) {
+    if (!sameValue(value, defaults[name])) out[name] = value;
+  }
+  return out;
+}
+
+function ContentTab({ info, filter, sectionKey }: { info: TargetInfo; filter: string; sectionKey: string }) {
+  const { store, config } = useEditor();
+  const isEditable = info.kind === 'editable';
+  const nodeType = useEditorState((state) =>
+    info.kind === 'node' ? (locate(state.document, info.id)?.node.type ?? '') : '',
+  );
+  const defaults = useMemo(() => {
+    if (isEditable) return {};
+    const definition = config.registry.get(nodeType);
+    return { ...collectDefaults(definition?.controls), ...(definition?.defaultProps as Record<string, unknown> | undefined) };
+  }, [config, isEditable, nodeType]);
   const onChange = useEvent((name: string, value: unknown) =>
     store.setProp(info.selection, name, value, `prop:${info.kind}:${info.id}:${name}`),
   );
-  const onReset = useEvent((name: string) => store.resetOverride(info.id, name));
-  const isEditable = info.kind === 'editable';
-  const sections = info.sections.filter((section) => evaluateCondition(section.when, info.values));
+  const onReset = useEvent((name: string) => {
+    if (isEditable) store.resetOverride(info.id, name);
+    else store.setProp(info.selection, name, defaults[name]);
+  });
+  const filtering = filter.trim() !== '';
+  const sections = info.sections
+    .filter((section) => evaluateCondition(section.when, info.values))
+    .map((section) => ({
+      section,
+      fields: filtering
+        ? Object.fromEntries(Object.entries(section.fields).filter(([name, field]) => fieldMatches(name, field, section.title, filter)))
+        : section.fields,
+    }))
+    .filter((entry) => !filtering || Object.keys(entry.fields).length > 0);
   const hasOverride = isEditable && (Object.keys(info.stored).length > 0 || !!info.style || !!info.meta);
+  const marked = useMemo(() => (isEditable ? info.stored : changedProps(defaults, info.stored)), [isEditable, info.stored, defaults]);
 
   if (!info.known) {
     return (
@@ -33,7 +76,7 @@ function ContentTab({ info }: { info: TargetInfo }) {
 
   return (
     <div className="lme-tab-body">
-      {isEditable ? (
+      {isEditable && !filtering ? (
         <div className="lme-source">
           <p>
             This element is part of the page’s code. Changes made here are saved on top of it.
@@ -43,17 +86,26 @@ function ContentTab({ info }: { info: TargetInfo }) {
           </Button>
         </div>
       ) : null}
-      {sections.length === 0 ? <p className="lme-empty">This element has no content settings.</p> : null}
-      {sections.map((section, index) => (
-        <Section key={section.id ?? `${section.title}-${index}`} title={section.title}>
+      {sections.length === 0 ? (
+        <p className="lme-empty">
+          {filtering ? `No content setting matches “${filter.trim()}”.` : 'This element has no content settings.'}
+        </p>
+      ) : null}
+      {sections.map(({ section, fields }, index) => (
+        <Section
+          key={section.id ?? `${section.title}-${index}`}
+          title={section.title}
+          persistKey={`${sectionKey}:content:${section.id ?? section.title}`}
+          forceOpen={filtering}
+        >
           <FieldList
-            fields={section.fields}
+            fields={fields}
             values={info.values}
-            stored={isEditable ? info.stored : undefined}
+            stored={marked}
             idPrefix={`lme-c-${info.id}-${index}`}
             onChange={onChange}
-            onReset={isEditable ? onReset : undefined}
-            resetLabel="Reset to source"
+            onReset={onReset}
+            resetLabel={isEditable ? 'Reset to source' : 'Reset to default'}
           />
         </Section>
       ))}
@@ -78,6 +130,11 @@ export function Inspector() {
     state.selection?.kind === 'editable' ? (state.document.overrides[state.selection.id] ?? null) : null,
   );
   const [tab, setTab] = useState<TabId>('content');
+  // The filter belongs to the element it was typed for: selecting another one starts without it.
+  const filterKey = selection ? `${selection.kind}:${selection.id}` : '';
+  const [filterState, setFilterState] = useState({ key: '', text: '' });
+  const filter = filterState.key === filterKey ? filterState.text : '';
+  const setFilter = (text: string) => setFilterState({ key: filterKey, text });
 
   const info = useMemo<TargetInfo | null>(() => {
     if (!selection) return null;
@@ -103,6 +160,8 @@ export function Inspector() {
     { id: 'advanced', label: 'Advanced' },
   ];
   const active = tabs.some((t) => t.id === tab) ? tab : 'content';
+  // Open and closed sections are remembered per widget type, not per element.
+  const sectionKey = info.kind === 'editable' ? 'editable' : (node?.type ?? 'unknown');
 
   return (
     <aside className="lme-panel lme-inspector" aria-label="Element settings">
@@ -111,7 +170,9 @@ export function Inspector() {
           <NamedIcon name={info.icon ?? (info.kind === 'editable' ? 'pencil-line' : 'square')} size={16} />
         </span>
         <div className="lme-inspector__titles">
-          <h2 className="lme-inspector__title">{info.title}</h2>
+          <h2 className="lme-inspector__title" title={info.title}>
+            {info.title}
+          </h2>
           {info.title !== info.typeTitle ? <p className="lme-muted">{info.typeTitle}</p> : null}
         </div>
         {hasParent ? (
@@ -120,17 +181,43 @@ export function Inspector() {
           </IconButton>
         ) : null}
       </header>
-      <Tabs<TabId> tabs={tabs} value={active} onChange={setTab} label="Settings" idBase="lme-inspector" />
+      <div className="lme-inspector__sticky">
+        <Tabs<TabId> tabs={tabs} value={active} onChange={setTab} label="Settings" idBase="lme-inspector" />
+        {active === 'advanced' ? null : (
+          <label className="lme-search lme-inspector__filter">
+            <Search size={13} aria-hidden="true" />
+            <input
+              type="search"
+              className="lme-search__input"
+              placeholder={active === 'style' ? 'Filter style options' : 'Filter settings'}
+              aria-label="Filter the settings below"
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && filter) {
+                  event.stopPropagation();
+                  setFilter('');
+                }
+              }}
+            />
+            {filter ? (
+              <button type="button" className="lme-search__clear" aria-label="Clear the filter" onClick={() => setFilter('')}>
+                <X size={13} aria-hidden="true" />
+              </button>
+            ) : null}
+          </label>
+        )}
+      </div>
       <div
         className="lme-inspector__body"
         role="tabpanel"
         id={`lme-inspector-panel-${active}`}
         aria-labelledby={`lme-inspector-tab-${active}`}
-        // A new element starts with fresh section and control state.
+        // A new element starts with fresh control state.
         key={`${info.kind}:${info.id}:${active}`}
       >
-        {active === 'content' ? <ContentTab info={info} /> : null}
-        {active === 'style' ? <StyleTab info={info} /> : null}
+        {active === 'content' ? <ContentTab info={info} filter={filter} sectionKey={sectionKey} /> : null}
+        {active === 'style' ? <StyleTab info={info} filter={filter} sectionKey={sectionKey} /> : null}
         {active === 'advanced' ? <AdvancedTab info={info} /> : null}
       </div>
     </aside>

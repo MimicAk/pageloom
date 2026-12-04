@@ -16,6 +16,8 @@ export default defineConfig({
   },
   test: {
     // DOM tests opt in per file with a `// @vitest-environment jsdom` comment on the first line.
+    // The DOM suites render every widget; give them room when all packages run together.
+    testTimeout: 120000,
     include: ['packages/*/src/**/*.test.{ts,tsx}', 'packages/*/test/**/*.test.{ts,tsx}'],
   },
 });

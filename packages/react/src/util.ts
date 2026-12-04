@@ -58,6 +58,45 @@ export function mediaAlt(media: unknown, fallback = ''): string {
   return typeof alt === 'string' && alt ? alt : fallback;
 }
 
+/**
+ * For `mapProps`: the safe URL of a stored `media` value (or of a plain URL
+ * string). Returns '' when there is none or when the URL is not safe to use.
+ */
+export function mediaSrc(media: unknown): string {
+  return mediaUrl(media);
+}
+
+export interface MediaProps {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+/**
+ * For `mapProps`: `<img>` props from a stored `media` value, or null when it
+ * holds no usable URL. `width` and `height` are included when they are stored.
+ */
+export function mediaProps(media: unknown, fallbackAlt = ''): MediaProps | null {
+  const src = mediaUrl(media);
+  if (!src) return null;
+  const props: MediaProps = { src, alt: mediaAlt(media, fallbackAlt) };
+  const value = media as Partial<MediaValue> | null | undefined;
+  if (typeof value?.width === 'number' && value.width > 0) props.width = value.width;
+  if (typeof value?.height === 'number' && value.height > 0) props.height = value.height;
+  return props;
+}
+
+/**
+ * For `mapProps`: anchor props from a stored `link` value (or a plain URL
+ * string). Always an object, so it can be spread: `{ href, target?, rel? }`
+ * for a usable link and `{}` otherwise. Unsafe URLs (`javascript:` and the
+ * like) are dropped and `target="_blank"` gets `rel="noopener noreferrer"`.
+ */
+export function linkProps(link: unknown): Partial<LinkAttrs> {
+  return linkAttrs(link) ?? {};
+}
+
 /** Stored repeater value as an array of objects (anything else is dropped). */
 export function toArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value.filter((item) => item !== null && typeof item === 'object') as T[]) : [];

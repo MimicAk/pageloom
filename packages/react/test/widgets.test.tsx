@@ -28,7 +28,8 @@ describe('builtinWidgets', () => {
   ];
 
   it('contains every built-in widget, each with controls, an icon that exists and node mode', () => {
-    expect(builtinWidgets.map((w) => w.type).sort()).toEqual([...expected].sort());
+    // The first 23 widgets; the ones added later are listed in all-widgets.test.tsx.
+    expect(builtinWidgets.map((w) => w.type)).toEqual(expect.arrayContaining(expected));
     for (const widget of builtinWidgets) {
       expect(widget.propsMode, widget.type).toBe('node');
       expect(widget.controls, widget.type).toBeTruthy();

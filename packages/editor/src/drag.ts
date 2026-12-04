@@ -1,6 +1,8 @@
+import type { NodeTemplate } from '@pageloom/core';
 import type { CanvasAttrs } from './dom';
 import { resolveDrop, type DropTarget } from './dom';
 import { autoScrollSpeed, type Rect } from './drop';
+import { rememberWidget } from './prefs';
 import type { EditorStore } from './store';
 
 /** Live access to the canvas iframe and its geometry. */
@@ -44,7 +46,11 @@ export function createCanvasHandle(attrs: CanvasAttrs): CanvasHandle {
   return handle;
 }
 
-export type DragSource = { kind: 'new'; type: string; label: string } | { kind: 'move'; id: string; label: string };
+export type DragSource =
+  | { kind: 'new'; type: string; label: string }
+  | { kind: 'move'; id: string; label: string }
+  /** A block from the library: its templates are inserted one after the other. */
+  | { kind: 'block'; title: string; templates: NodeTemplate[]; label: string };
 
 export interface DragState {
   active: boolean;
@@ -110,7 +116,16 @@ export function createDragController(store: EditorStore, canvas: CanvasHandle): 
       const accepts =
         source.kind === 'new'
           ? (placement: DropTarget['placement']) => store.canPlaceAt(source.type, placement)
-          : (placement: DropTarget['placement']) => store.canMoveTo(source.id, placement);
+          : source.kind === 'block'
+            ? (placement: DropTarget['placement']) => store.canInsertTemplate(source.templates, placement)
+            : (placement: DropTarget['placement']) => store.canMoveTo(source.id, placement);
+
+      /** Tells the canvas document whether the pointer is over a valid place, for its cursor. */
+      const mark = (target: DropTarget | null) => {
+        const root = canvas.getDocument()?.documentElement;
+        const value = target ? 'ok' : 'blocked';
+        if (root && root.getAttribute(DRAGGING_ATTR) !== value) root.setAttribute(DRAGGING_ATTR, value);
+      };
 
       const update = () => {
         const geometry = canvas.geometry();
@@ -135,6 +150,7 @@ export function createDragController(store: EditorStore, canvas: CanvasHandle): 
               accepts,
             })
           : null;
+        mark(target);
         set({ active: true, label: source.label, x: editorX, y: editorY, target });
         return { point, geometry, inside };
       };
@@ -162,7 +178,7 @@ export function createDragController(store: EditorStore, canvas: CanvasHandle): 
           /* the element may be gone; document listeners still get the events */
         }
         const doc = canvas.getDocument();
-        doc?.documentElement.setAttribute(DRAGGING_ATTR, '');
+        doc?.documentElement.setAttribute(DRAGGING_ATTR, 'blocked');
         doc?.getSelection()?.removeAllRanges();
         store.setHover(null);
         frame = view.requestAnimationFrame(tick);
@@ -215,7 +231,9 @@ export function createDragController(store: EditorStore, canvas: CanvasHandle): 
         const target = state.target;
         set(IDLE);
         if (perform && target) {
-          if (source.kind === 'new') store.insertWidget(source.type, target.placement);
+          if (source.kind === 'new') {
+            if (store.insertWidget(source.type, target.placement)) rememberWidget(source.type);
+          } else if (source.kind === 'block') store.insertTemplate(source.templates, target.placement);
           else store.moveNode(source.id, target.placement);
         }
       };

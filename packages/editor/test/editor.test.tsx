@@ -16,6 +16,8 @@ afterEach(() => {
   cleanup();
   document.body.querySelectorAll('iframe').forEach((frame) => frame.remove());
   vi.restoreAllMocks();
+  // Recently used widgets, panel widths and the theme are remembered per browser.
+  localStorage.clear();
 });
 
 const bridge = () => (window as unknown as Record<string, EditorBridge | undefined>)[BRIDGE_GLOBAL];

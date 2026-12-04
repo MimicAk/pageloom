@@ -24,14 +24,33 @@ export const DEFAULT_CATEGORIES: WidgetCategory[] = [
 
 export function createRegistry(widgets: WidgetDefinition<any, any>[] = []): WidgetRegistry {
   const map = new Map<string, WidgetDefinition<any, any>>();
+  const listeners = new Set<() => void>();
+  let version = 0;
+  const changed = () => {
+    version += 1;
+    for (const listener of [...listeners]) listener();
+  };
   const registry: WidgetRegistry = {
     register(definition) {
       if (!definition.type) throw new Error('A widget definition needs a "type".');
       map.set(definition.type, definition);
+      changed();
     },
     get: (type) => map.get(type),
     has: (type) => map.has(type),
     list: () => [...map.values()],
+    unregister(type) {
+      const removed = map.delete(type);
+      if (removed) changed();
+      return removed;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    getVersion: () => version,
   };
   for (const widget of widgets) registry.register(widget);
   return registry;
@@ -55,5 +74,6 @@ export function defineLoom(input: LoomConfigInput = {}): LoomConfig {
     registry: createRegistry(input.widgets),
     categories,
     tokens: input.tokens ?? {},
+    blocks: input.blocks ?? [],
   };
 }
