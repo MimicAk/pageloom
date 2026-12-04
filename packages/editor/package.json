@@ -2,7 +2,7 @@
   "name": "@pageloom/editor",
   "version": "0.1.0",
   "description": "Visual editor UI for Pageloom",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -26,8 +26,8 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@pageloom/core": "workspace:*",
-    "@pageloom/react": "workspace:*",
+    "@pageloom/core": "workspace:^",
+    "@pageloom/react": "workspace:^",
     "lucide-react": "^1.86.0"
   },
   "devDependencies": {
@@ -35,7 +35,17 @@
     "react-dom": "^19.3.1"
   },
   "peerDependencies": {
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  }
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "page-builder",
+    "visual-editor",
+    "react",
+    "cms",
+    "drag-and-drop"
+  ]
 }

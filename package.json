@@ -8,7 +8,9 @@
     "build": "pnpm -r --filter \"./packages/*\" run build",
     "typecheck": "pnpm -r run typecheck",
     "test": "vitest run",
-    "demo": "pnpm --filter loom-demo dev"
+    "demo": "pnpm --filter loom-demo dev",
+    "release:check": "pnpm typecheck && pnpm test && pnpm build && pnpm -r --filter \"./packages/*\" publish --dry-run --no-git-checks",
+    "release": "pnpm typecheck && pnpm test && pnpm build && pnpm -r --filter \"./packages/*\" publish"
   },
   "engines": {
     "node": ">=20"
@@ -24,5 +26,6 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "MIT"
 }

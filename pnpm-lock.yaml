@@ -77,10 +77,10 @@ importers:
   packages/editor:
     dependencies:
       '@pageloom/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
       '@pageloom/react':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../react
       lucide-react:
         specifier: ^1.86.0
@@ -96,7 +96,7 @@ importers:
   packages/react:
     dependencies:
       '@pageloom/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
       lucide-react:
         specifier: ^1.86.0
@@ -112,7 +112,7 @@ importers:
   packages/server:
     dependencies:
       '@pageloom/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
     devDependencies:
       '@types/express':
