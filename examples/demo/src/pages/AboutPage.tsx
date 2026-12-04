@@ -1,4 +1,4 @@
-import { Editable, EditableImage, EditablePage, EditableText, Region } from '@pageloom/react';
+import { Editable, EditableImage, EditablePage, EditableText, Region } from '@mimicak/pageloom-react';
 
 function TeamCard({ name, role, bio }: { name: string; role: string; bio: string }) {
   return (

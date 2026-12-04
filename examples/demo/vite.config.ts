@@ -11,11 +11,11 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
-      { find: '@pageloom/editor/styles.css', replacement: pkg('editor', 'styles.css') },
-      { find: '@pageloom/react/server', replacement: pkg('react', 'server.ts') },
-      { find: '@pageloom/core', replacement: pkg('core', 'index.ts') },
-      { find: '@pageloom/react', replacement: pkg('react', 'index.ts') },
-      { find: '@pageloom/editor', replacement: pkg('editor', 'index.ts') },
+      { find: '@mimicak/pageloom-editor/styles.css', replacement: pkg('editor', 'styles.css') },
+      { find: '@mimicak/pageloom-react/server', replacement: pkg('react', 'server.ts') },
+      { find: '@mimicak/pageloom-core', replacement: pkg('core', 'index.ts') },
+      { find: '@mimicak/pageloom-react', replacement: pkg('react', 'index.ts') },
+      { find: '@mimicak/pageloom-editor', replacement: pkg('editor', 'index.ts') },
     ],
   },
 });

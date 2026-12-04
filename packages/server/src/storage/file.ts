@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, unlink, writeFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
-import type { DocumentSummary, RevisionSummary, StoredDocument, LoomDocument } from '@pageloom/core';
+import type { DocumentSummary, RevisionSummary, StoredDocument, LoomDocument } from '@mimicak/pageloom-core';
 import { loomError } from '../errors';
 import { assertValidKey } from '../keys';
 import { REVISION_ID_PATTERN, documentTitle, makeRevisionId, resolveLimits } from './types';

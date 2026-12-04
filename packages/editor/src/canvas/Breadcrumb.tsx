@@ -1,4 +1,4 @@
-import type { LoomConfig } from '@pageloom/core';
+import type { LoomConfig } from '@mimicak/pageloom-core';
 import { ChevronRight } from 'lucide-react';
 import { useEditor, useEditorState } from '../context';
 import { humanize } from '../controls/FieldList';

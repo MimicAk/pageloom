@@ -1,4 +1,4 @@
-import type { NodeStyle, NodeTemplate, StyleDeclarations } from '@pageloom/core';
+import type { NodeStyle, NodeTemplate, StyleDeclarations } from '@mimicak/pageloom-core';
 
 type Props = Record<string, unknown>;
 type Extra = Omit<NodeTemplate, 'type' | 'props'>;

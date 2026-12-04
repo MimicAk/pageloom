@@ -19,7 +19,7 @@ import {
   Tablet,
   Undo2,
 } from 'lucide-react';
-import type { BreakpointDef } from '@pageloom/core';
+import type { BreakpointDef } from '@mimicak/pageloom-core';
 import { useEditor, useEditorState, useShell } from './context';
 import type { ThemeMode } from './prefs';
 import { ZOOM_MAX, ZOOM_MIN, ZOOM_STEPS } from './shell';

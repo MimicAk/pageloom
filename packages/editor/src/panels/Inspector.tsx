@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { collectDefaults, evaluateCondition, type ControlField } from '@pageloom/core';
+import { collectDefaults, evaluateCondition, type ControlField } from '@mimicak/pageloom-core';
 import { CornerLeftUp, MousePointerClick, Search, X } from 'lucide-react';
 import { useEditor, useEditorState } from '../context';
 import { FieldList, fieldLabel } from '../controls/FieldList';

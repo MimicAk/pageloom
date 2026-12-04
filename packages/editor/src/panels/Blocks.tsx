@@ -1,5 +1,5 @@
 import { memo, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { Placement } from '@pageloom/core';
+import type { Placement } from '@mimicak/pageloom-core';
 import { BookmarkPlus, Download, LayoutTemplate, Pencil, Search, Trash2, Upload, X } from 'lucide-react';
 import {
   addUserBlock,

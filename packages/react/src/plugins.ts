@@ -4,7 +4,7 @@ import type {
   LoomConfigInput,
   WidgetCategory,
   WidgetDefinition,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { devWarn } from './env';
 
 /** A named bundle of widgets, blocks and palette categories that a host adds in one go. */

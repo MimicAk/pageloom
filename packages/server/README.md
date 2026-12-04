@@ -1,13 +1,13 @@
-# @pageloom/server
+# @mimicak/pageloom-server
 
 The Node side of Pageloom: it stores the pages built in the editor and the files uploaded to
 them, and serves them to the page runtime. It is one function on the Fetch API,
 `(request: Request) => Promise<Response>`, plus adapters for Express and `node:http`, three page
 storages (memory, files, SQL) and two asset stores (memory, files). Node 20 or newer. No runtime
-dependencies besides `@pageloom/core`.
+dependencies besides `@mimicak/pageloom-core`.
 
 ```ts
-import { createLoomHandler, createFileStorage, createFileAssetStore } from '@pageloom/server';
+import { createLoomHandler, createFileStorage, createFileAssetStore } from '@mimicak/pageloom-server';
 
 const loom = createLoomHandler({
   storage: createFileStorage({ dir: './data/pages' }),
@@ -20,7 +20,7 @@ const loom = createLoomHandler({
 });
 ```
 
-On the browser side, point `createHttpDataSource('/api/loom')` from `@pageloom/core` at the same
+On the browser side, point `createHttpDataSource('/api/loom')` from `@mimicak/pageloom-core` at the same
 path. The routes are listed in [docs/CONTRACTS.md](../../docs/CONTRACTS.md#rest-api-pageloomserver---createhttpdatasource).
 
 ## Setup
@@ -29,7 +29,7 @@ path. The routes are listed in [docs/CONTRACTS.md](../../docs/CONTRACTS.md#rest-
 
 ```ts
 import express from 'express';
-import { toExpress } from '@pageloom/server';
+import { toExpress } from '@mimicak/pageloom-server';
 
 const app = express();
 app.use('/api/loom', toExpress(loom));
@@ -46,7 +46,7 @@ put a multipart parser (multer and the like) in front: uploads have to arrive un
 `app/api/loom/[...path]/route.ts`:
 
 ```ts
-import { createLoomHandler, createSqlStorage } from '@pageloom/server';
+import { createLoomHandler, createSqlStorage } from '@mimicak/pageloom-server';
 import { revalidatePath } from 'next/cache';
 
 export const runtime = 'nodejs';
@@ -72,7 +72,7 @@ app.all('/api/loom/*', (c) => loom(c.req.raw));
 
 ```ts
 import { createServer } from 'node:http';
-import { toNodeListener } from '@pageloom/server';
+import { toNodeListener } from '@mimicak/pageloom-server';
 
 const loom = createLoomHandler({ basePath: '/api/loom', storage, authorize });
 const listener = toNodeListener(loom);
@@ -215,7 +215,7 @@ re-encoding (EXIF data in uploads is kept). Add those in front of or around it a
 ```
 pnpm exec tsc -p packages/server
 pnpm exec vitest run packages/server
-pnpm --filter @pageloom/server build
+pnpm --filter @mimicak/pageloom-server build
 ```
 
 The SQL tests run on `node:sqlite` (Node 22.5+; they are skipped on older versions). The postgres

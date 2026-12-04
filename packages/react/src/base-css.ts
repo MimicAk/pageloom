@@ -1,4 +1,4 @@
-import type { LoomConfig } from '@pageloom/core';
+import type { LoomConfig } from '@mimicak/pageloom-core';
 import {
   EXTRA_NARROW,
   EXTRA_PER_BREAKPOINT,
@@ -211,7 +211,7 @@ const cache = new Map<string, string>();
 export function getBaseCss(config: LoomConfig): string {
   const prefix = config.classPrefix;
   if (!/^[a-zA-Z][\w-]*$/.test(prefix)) {
-    throw new Error(`@pageloom/react: classPrefix "${prefix}" is not a valid CSS identifier.`);
+    throw new Error(`@mimicak/pageloom-react: classPrefix "${prefix}" is not a valid CSS identifier.`);
   }
   const collapsing = config.breakpoints.filter(
     (breakpoint) => typeof breakpoint.maxWidth === 'number' && /^[a-z0-9_-]+$/i.test(breakpoint.id),

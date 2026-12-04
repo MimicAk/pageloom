@@ -1,4 +1,4 @@
-import type { NodeStyle, StyleDeclarations, StyleGroupId, LoomConfig } from '@pageloom/core';
+import type { NodeStyle, StyleDeclarations, StyleGroupId, LoomConfig } from '@mimicak/pageloom-core';
 
 type Option = [value: string, label: string];
 type Get = (property: string) => string | number | undefined;

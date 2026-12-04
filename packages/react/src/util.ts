@@ -1,4 +1,4 @@
-import { sanitizeUrl, type MediaValue, type NodeMeta, type LoomConfig } from '@pageloom/core';
+import { sanitizeUrl, type MediaValue, type NodeMeta, type LoomConfig } from '@mimicak/pageloom-core';
 
 export function joinClass(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');

@@ -7,7 +7,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { normalizeControls } from '@pageloom/core';
+import { normalizeControls } from '@mimicak/pageloom-core';
 import { useEditor, useEditorState, useShell } from '../context';
 import { elementFor, targetFromElement } from '../dom';
 import { DRAGGING_ATTR } from '../drag';

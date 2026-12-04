@@ -14,7 +14,7 @@ import {
   type LoomDocument,
   type LoomNode,
   type WidgetDefinition,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { LoomProvider, builtinWidgets, type LoomProviderProps } from '../src/index';
 
 export function makeConfig(extra: WidgetDefinition<any, any>[] = [], classPrefix?: string): LoomConfig {

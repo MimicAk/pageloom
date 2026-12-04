@@ -9,7 +9,7 @@ import {
   nodeClass,
   sanitizeCss,
   widgetClass,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { config, n } from './helpers';
 
 describe('class names', () => {

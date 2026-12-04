@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { EditorBridge, Stage, LoomConfig, LoomDataSource, LoomDocument } from '@pageloom/core';
+import type { EditorBridge, Stage, LoomConfig, LoomDataSource, LoomDocument } from '@mimicak/pageloom-core';
 import type { LoomRuntimeOptions } from './types';
 
 export interface LoomContextValue {
@@ -22,7 +22,7 @@ export const PageContext = createContext<PageContextValue | null>(null);
 
 export function useLoom(): LoomContextValue {
   const value = useContext(LoomContext);
-  if (!value) throw new Error('@pageloom/react: wrap your app (or page) in <LoomProvider config={...}>.');
+  if (!value) throw new Error('@mimicak/pageloom-react: wrap your app (or page) in <LoomProvider config={...}>.');
   return value;
 }
 

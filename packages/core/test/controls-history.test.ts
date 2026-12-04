@@ -6,7 +6,7 @@ import {
   isFieldVisible,
   normalizeControls,
   type ControlSection,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 
 describe('controls', () => {
   it('normalises schemas to sections', () => {

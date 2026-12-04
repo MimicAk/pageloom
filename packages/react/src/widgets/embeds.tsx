@@ -6,7 +6,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { sanitizeUrl, type LinkValue, type MediaValue } from '@pageloom/core';
+import { sanitizeUrl, type LinkValue, type MediaValue } from '@mimicak/pageloom-core';
 import { defineWidget } from '../bind';
 import type { WidgetProps } from '../types';
 import { joinClass, linkAttrs, mediaAlt, mediaUrl, px, toArray, toNumber, toText } from '../util';

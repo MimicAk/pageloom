@@ -30,7 +30,7 @@ import {
   type LoomDataSource,
   type LoomDocument,
   type LoomNode,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 
 export interface EditorProblem {
   /** `conflict`: someone else saved a newer draft (HTTP 409). */

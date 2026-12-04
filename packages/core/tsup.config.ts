@@ -6,5 +6,5 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
-  external: [/^@pageloom\//, 'react', 'react-dom', 'react/jsx-runtime'],
+  external: [/^@mimicak\//, 'react', 'react-dom', 'react/jsx-runtime'],
 });

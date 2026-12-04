@@ -1,4 +1,4 @@
-import type { LoomDocument } from '@pageloom/core';
+import type { LoomDocument } from '@mimicak/pageloom-core';
 import type { SqlQuery } from '../src/index';
 
 export function makeDoc(key: string, title = 'Page', text = 'Hello'): LoomDocument {

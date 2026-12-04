@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import type { ControlField } from '@pageloom/core';
+import type { ControlField } from '@mimicak/pageloom-core';
 import { createPortal } from 'react-dom';
 import { defineWidget } from '../bind';
 import type { WidgetProps } from '../types';

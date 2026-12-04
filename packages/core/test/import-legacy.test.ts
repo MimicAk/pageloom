@@ -7,7 +7,7 @@ import {
   validateDocument,
   walkDocument,
   type LoomNode,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 
 type Legacy = Record<string, unknown>;
 const widget = (id: string, widgetType: string, settings: Legacy = {}): Legacy => ({ id, elType: 'widget', widgetType, settings, elements: [] });

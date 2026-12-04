@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { createMemoryDataSource, type ControlField } from '@pageloom/core';
+import { createMemoryDataSource, type ControlField } from '@mimicak/pageloom-core';
 import { icons } from 'lucide-react';
 import { EditorContext, type ControlProps, type EditorEnv } from '../src/context';
 import { builtinControls, FieldList, listControlTypes, registerControl, resolveControl } from '../src/controls';

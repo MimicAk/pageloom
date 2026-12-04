@@ -8,7 +8,7 @@ import {
   createFileStorage,
   createFileAssetStore,
   toExpress,
-} from '@pageloom/server';
+} from '@mimicak/pageloom-server';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(root, '.loom-data');

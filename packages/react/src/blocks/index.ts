@@ -1,4 +1,4 @@
-import type { BlockDefinition } from '@pageloom/core';
+import type { BlockDefinition } from '@mimicak/pageloom-core';
 import { definePlugin } from '../plugins';
 import { builtinCategories, builtinWidgets } from '../widgets';
 import { HAIRLINE, TINT, actions, band, box, button, el, eyebrow, intro, lead, panel, picture, tiles, title } from './helpers';

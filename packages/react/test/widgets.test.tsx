@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { LoomNode } from '@pageloom/core';
+import type { LoomNode } from '@mimicak/pageloom-core';
 import { LoomPage, builtinWidgets, resolveIcon, type FormSubmission, type LoomProviderProps } from '../src/index';
 import { vimeoId, youtubeId } from '../src/widgets/media';
 import { formatCount } from '../src/widgets/basic';

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import type { RevisionSummary } from '@pageloom/core';
+import type { RevisionSummary } from '@mimicak/pageloom-core';
 import { useEditor, useEditorState } from './context';
 import { CodeControl } from './controls/basic';
 import { isDirty } from './store';

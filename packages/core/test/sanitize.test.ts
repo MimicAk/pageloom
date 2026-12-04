@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { sanitizeHtml, sanitizeUrl } from '@pageloom/core';
+import { sanitizeHtml, sanitizeUrl } from '@mimicak/pageloom-core';
 
 const chr = (code: number) => String.fromCharCode(code);
 

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { DocumentSummary, RevisionSummary, StoredDocument, LoomDocument } from '@pageloom/core';
+import type { DocumentSummary, RevisionSummary, StoredDocument, LoomDocument } from '@mimicak/pageloom-core';
 import { loomError } from '../errors';
 import { assertValidKey } from '../keys';
 import { documentTitle, makeRevisionId, resolveLimits } from './types';
@@ -34,14 +34,14 @@ const MAX_ATTEMPTS = 6;
 function checkPrefix(prefix: string | undefined): string {
   const value = prefix ?? 'loom_';
   if (!/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(value)) {
-    throw new TypeError('@pageloom/server: `tablePrefix` may only contain letters, digits and "_".');
+    throw new TypeError('@mimicak/pageloom-server: `tablePrefix` may only contain letters, digits and "_".');
   }
   return value;
 }
 
 function checkDialect(dialect: SqlDialect): SqlDialect {
   if (!DIALECTS.includes(dialect)) {
-    throw new TypeError(`@pageloom/server: unknown SQL dialect "${String(dialect)}".`);
+    throw new TypeError(`@mimicak/pageloom-server: unknown SQL dialect "${String(dialect)}".`);
   }
   return dialect;
 }

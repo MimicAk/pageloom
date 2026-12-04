@@ -1,5 +1,5 @@
 {
-  "name": "@pageloom/react",
+  "name": "@mimicak/pageloom-react",
   "version": "0.1.0",
   "description": "React page runtime, built-in widgets and editable regions for Pageloom",
   "license": "MIT",
@@ -30,7 +30,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@pageloom/core": "workspace:^",
+    "@mimicak/pageloom-core": "workspace:^",
     "lucide-react": "^1.86.0"
   },
   "devDependencies": {
@@ -50,5 +50,14 @@
     "react",
     "cms",
     "drag-and-drop"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MimicAk/pageloom.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/MimicAk/pageloom/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/MimicAk/pageloom/issues"
+  }
 }

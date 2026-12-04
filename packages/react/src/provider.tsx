@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import type { Stage, LoomConfig, LoomDataSource } from '@pageloom/core';
+import type { Stage, LoomConfig, LoomDataSource } from '@mimicak/pageloom-core';
 import { LoomContext, type LoomContextValue } from './context';
 import { getBaseCss } from './base-css';
 import { dataAttr, safeCss } from './util';

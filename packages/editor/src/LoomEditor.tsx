@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { EDIT_QUERY_PARAM, type LoomConfig, type LoomDataSource } from '@pageloom/core';
+import { EDIT_QUERY_PARAM, type LoomConfig, type LoomDataSource } from '@mimicak/pageloom-core';
 import {
   ArrowDown,
   ArrowUp,

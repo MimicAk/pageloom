@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { BRIDGE_GLOBAL, type EditorBridge, type LoomDocument } from '@pageloom/core';
+import { BRIDGE_GLOBAL, type EditorBridge, type LoomDocument } from '@mimicak/pageloom-core';
 
 const noop = () => {};
 

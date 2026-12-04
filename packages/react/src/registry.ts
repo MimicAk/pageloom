@@ -1,5 +1,5 @@
 import { useContext, useMemo, useSyncExternalStore } from 'react';
-import type { LoomConfig, WidgetDefinition, WidgetRegistry } from '@pageloom/core';
+import type { LoomConfig, WidgetDefinition, WidgetRegistry } from '@mimicak/pageloom-core';
 import { LoomContext } from './context';
 
 const noopSubscribe = () => () => {};
@@ -41,7 +41,7 @@ export function useRegisteredWidgets(config?: LoomConfig): WidgetDefinition<any,
   const context = useContext(LoomContext);
   const resolved = config ?? context?.config;
   if (!resolved) {
-    throw new Error('@pageloom/react: useRegisteredWidgets needs a config argument or a <LoomProvider> above it.');
+    throw new Error('@mimicak/pageloom-react: useRegisteredWidgets needs a config argument or a <LoomProvider> above it.');
   }
   const registry = resolved.registry;
   const version = useRegistryVersion(registry);

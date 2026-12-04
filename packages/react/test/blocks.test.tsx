@@ -9,7 +9,7 @@ import {
   validateDocument,
   type LoomNode,
   type NodeTemplate,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import {
   LoomPage,
   builtinBlockCategories,

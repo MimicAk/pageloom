@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ElementType, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { sanitizeHtml } from '@pageloom/core';
+import { sanitizeHtml } from '@mimicak/pageloom-core';
 import { defineWidget } from '../bind';
 import type { WidgetProps } from '../types';
 import { joinClass, toArray, toText } from '../util';

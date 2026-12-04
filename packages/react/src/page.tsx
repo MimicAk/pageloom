@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { compileDocumentCss, type EditorBridge, type LoomDocument } from '@pageloom/core';
+import { compileDocumentCss, type EditorBridge, type LoomDocument } from '@mimicak/pageloom-core';
 import { PageContext, useLoom, type PageContextValue } from './context';
 import { useBridgeDocument, useCanvasEffects } from './bridge';
 import { NodeList } from './render';

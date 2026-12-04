@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { DocumentSummary } from '@pageloom/core';
-import { LoomPage, LoomProvider } from '@pageloom/react';
-import { LoomEditor } from '@pageloom/editor';
-import '@pageloom/editor/styles.css';
+import type { DocumentSummary } from '@mimicak/pageloom-core';
+import { LoomPage, LoomProvider } from '@mimicak/pageloom-react';
+import { LoomEditor } from '@mimicak/pageloom-editor';
+import '@mimicak/pageloom-editor/styles.css';
 import { AboutPage } from './pages/AboutPage';
 import { dataSource, pageUrl, loom } from './loom.config';
 

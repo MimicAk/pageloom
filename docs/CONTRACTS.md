@@ -7,10 +7,10 @@ upstream.
 
 | Package | Folder | Owns |
 |---|---|---|
-| `@pageloom/core` | `packages/core` | Document model, tree operations, CSS compiler, controls helpers, history, validation, sanitisers, data-source clients, legacy importer. No React, no Node-only APIs. |
-| `@pageloom/react` | `packages/react` | Page runtime: provider, renderer, built-in widgets and their stylesheet, `<Region>`, `<Editable>`, `bindComponent`, SSR helper. |
-| `@pageloom/editor` | `packages/editor` | The visual editor UI (`<LoomEditor>`), its stylesheet, the editor side of the bridge. |
-| `@pageloom/server` | `packages/server` | Node REST handler, storage adapters, asset storage, auth hook. |
+| `@mimicak/pageloom-core` | `packages/core` | Document model, tree operations, CSS compiler, controls helpers, history, validation, sanitisers, data-source clients, legacy importer. No React, no Node-only APIs. |
+| `@mimicak/pageloom-react` | `packages/react` | Page runtime: provider, renderer, built-in widgets and their stylesheet, `<Region>`, `<Editable>`, `bindComponent`, SSR helper. |
+| `@mimicak/pageloom-editor` | `packages/editor` | The visual editor UI (`<LoomEditor>`), its stylesheet, the editor side of the bridge. |
+| `@mimicak/pageloom-server` | `packages/server` | Node REST handler, storage adapters, asset storage, auth hook. |
 | demo | `examples/demo` | Vite + Express app that uses all four. Built last. |
 
 The types and function signatures every package compiles against are in
@@ -26,7 +26,7 @@ The types and function signatures every package compiles against are in
   - `lm-e-<editableId>`: editable override styles (`editableClass`)
 - Editor UI: classes start with `lme-` (fixed, not configurable), and every rule in the editor
   stylesheet is scoped under `.lme-root` so it cannot leak into the host app.
-- Because the built-in widget stylesheet must follow the prefix, `@pageloom/react` generates it from
+- Because the built-in widget stylesheet must follow the prefix, `@mimicak/pageloom-react` generates it from
   the config (`getBaseCss(config)`), it is not a static file.
 
 ## DOM contract (page runtime -> editor)
@@ -53,7 +53,7 @@ The editor reads the canvas iframe's DOM directly (same origin). The runtime mus
 - A text prop whose control has `inline: true` is rendered in an element carrying
   `data-lm-inline="<propName>"`, so the editor can make it `contenteditable`.
 
-## Component contract (`@pageloom/react`)
+## Component contract (`@mimicak/pageloom-react`)
 
 ```tsx
 // node mode (built-in widgets)
@@ -95,7 +95,7 @@ Public exports the editor and the demo rely on (exact names):
 - `bindComponent(Component, definition)` -> `WidgetDefinition` with `propsMode: 'spread'`.
 - `builtinWidgets: WidgetDefinition[]`, `getBaseCss(config): string`.
 - `useLoomDocument(pageKey)`, `useEditing(): boolean`.
-- From `@pageloom/react/server`: `renderDocument(document, config): { html, css }` for SSR and
+- From `@mimicak/pageloom-react/server`: `renderDocument(document, config): { html, css }` for SSR and
   static output without a browser.
 
 ## Edit mode (bridge)
@@ -103,7 +103,7 @@ Public exports the editor and the demo rely on (exact names):
 The editor loads the host's real page URL in a same-origin iframe with `?lm-edit=1`
 (`EDIT_QUERY_PARAM`) and sets `window[BRIDGE_GLOBAL]` (see `EditorBridge` in `types.ts`).
 
-Runtime side (`@pageloom/react`): when `window.parent !== window` and
+Runtime side (`@mimicak/pageloom-react`): when `window.parent !== window` and
 `window.parent[BRIDGE_GLOBAL]` exists (wrap the access in try/catch) and its `getState().pageKey`
 equals the page's key, the page is in edit mode:
 
@@ -115,7 +115,7 @@ equals the page's key, the page is in edit mode:
 4. Render empty placeholders and inline markers as described above. Links and form submits inside
    the canvas must not navigate.
 
-Editor side (`@pageloom/editor`): owns the bridge object, all pointer handling in the iframe
+Editor side (`@mimicak/pageloom-editor`): owns the bridge object, all pointer handling in the iframe
 (hover outline, click to select, drag to move, drop from the palette), overlays, inline text editing,
 and every document change (through core's tree functions and `createHistory`).
 
@@ -123,7 +123,7 @@ and every document change (through core's tree functions and `createHistory`).
 `previewUrl: string | ((pageKey: string) => string)` is the host route that renders the page. The
 editor appends `lm-edit=1`.
 
-## REST API (`@pageloom/server` <-> `createHttpDataSource`)
+## REST API (`@mimicak/pageloom-server` <-> `createHttpDataSource`)
 
 All paths are relative to the mount point. Page keys may contain `/`, so they travel as the `key`
 query parameter. JSON in and out. Errors: HTTP status plus `{ "error": { "code": LoomErrorCode, "message": string } }`.
@@ -157,7 +157,7 @@ query parameter. JSON in and out. Errors: HTTP status plus `{ "error": { "code":
 - Do not commit, do not switch branches, do not run `git` write commands. Integration and the first
   commit happen after all packages are in.
 - Dependencies are pre-installed per package (see each `package.json`). If you need another one,
-  `pnpm add <dep> --filter @pageloom/<pkg>` from the repo root; if the lockfile is busy, wait and retry.
+  `pnpm add <dep> --filter @mimicak/pageloom-<pkg>` from the repo root; if the lockfile is busy, wait and retry.
 - Until core is implemented its functions throw "not implemented". Compile against the signatures,
   write your tests so they exercise your package, and re-run them once core lands (a note will be
   sent). `pnpm exec tsc -p packages/<pkg>` must pass and `pnpm exec vitest run packages/<pkg>` must pass.
@@ -165,7 +165,7 @@ query parameter. JSON in and out. Errors: HTTP status plus `{ "error": { "code":
 ## Contract changes
 
 - **server (REST details, no type or signature changed).** Things the table above leaves open, as
-  `@pageloom/server` implements them: `POST /assets` answers **201**; both `DELETE` routes answer
+  `@mimicak/pageloom-server` implements them: `POST /assets` answers **201**; both `DELETE` routes answer
   204 even when the target did not exist; `PUT /document` requires `Content-Type: application/json`
   (415 otherwise); `POST /assets` also accepts an optional text field `name` that overrides the
   file's name; the returned asset `name` is sanitised and always ends in the extension of the type
@@ -174,7 +174,7 @@ query parameter. JSON in and out. Errors: HTTP status plus `{ "error": { "code":
   `unauthorized` 401, `forbidden` 403, `not_found` 404, `conflict` 409, `too_large` 413,
   `unsupported` 415, `internal` 500. Page keys: 1 to 200 characters, no control characters, no
   backslash, no `..` segment, no leading or trailing white space (400 `invalid` otherwise).
-- **react (clarifications, no core type or signature changed).** As `@pageloom/react` implements
+- **react (clarifications, no core type or signature changed).** As `@mimicak/pageloom-react` implements
   the parts the contract leaves open:
   - `useLoomDocument(pageKey)` returns `{ document: LoomDocument | null, loading, error, editing }`.
   - Edit-mode detection reads `bridge.getState().document` as its store snapshot, so the bridge
@@ -210,7 +210,7 @@ query parameter. JSON in and out. Errors: HTTP status plus `{ "error": { "code":
   lets `key` win; the widget props the legacy importer writes (table in the README);
   `sanitizeHtml` drops `id`, `name` and `data-*`.
 - **editor (additions and clarifications, no core type or signature changed).** As
-  `@pageloom/editor` implements them: `<LoomEditor>` takes four more optional props, `controls`
+  `@mimicak/pageloom-editor` implements them: `<LoomEditor>` takes four more optional props, `controls`
   (`Record<string, ControlComponent>`, control types for that editor only), `autosaveDelay`
   (milliseconds, default 3000, `0` turns autosave off), `theme` (`'light' | 'dark' | 'auto'`,
   default `auto`) and `className`. Custom controls: `registerControl(type, Component)` (global,

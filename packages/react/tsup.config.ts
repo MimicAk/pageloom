@@ -8,5 +8,5 @@ export default defineConfig({
   // Both entries must share one copy of the React contexts, in CJS as well as ESM.
   splitting: true,
   sourcemap: true,
-  external: [/^@pageloom\//, 'react', 'react-dom', 'react/jsx-runtime'],
+  external: [/^@mimicak\//, 'react', 'react-dom', 'react/jsx-runtime'],
 });

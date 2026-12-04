@@ -1,5 +1,5 @@
-import { LoomError } from '@pageloom/core';
-import type { LoomErrorCode } from '@pageloom/core';
+import { LoomError } from '@mimicak/pageloom-core';
+import type { LoomErrorCode } from '@mimicak/pageloom-core';
 
 /** HTTP status the handler sends for each error code. */
 export const ERROR_STATUS: Record<LoomErrorCode, number> = {

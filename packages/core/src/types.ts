@@ -242,7 +242,7 @@ export type StyleGroupId =
 
 /**
  * A widget is anything the editor can place: a built-in element or a host
- * component bound with `bindComponent` from `@pageloom/react`.
+ * component bound with `bindComponent` from `@mimicak/pageloom-react`.
  *
  * `C` is the framework component type; core never calls it.
  */
@@ -349,7 +349,7 @@ export interface LoomConfig {
 }
 
 // ---------------------------------------------------------------------------
-// Storage (implemented by @pageloom/server, called through a data source)
+// Storage (implemented by @mimicak/pageloom-server, called through a data source)
 // ---------------------------------------------------------------------------
 
 export type Stage = 'draft' | 'published';
@@ -397,7 +397,7 @@ export interface SaveOptions {
   baseVersion?: number;
 }
 
-/** What the renderer and the editor use to load and save. `createHttpDataSource` talks to @pageloom/server. */
+/** What the renderer and the editor use to load and save. `createHttpDataSource` talks to @mimicak/pageloom-server. */
 export interface LoomDataSource {
   getDocument(key: string, stage?: Stage): Promise<StoredDocument | null>;
   listDocuments(): Promise<DocumentSummary[]>;

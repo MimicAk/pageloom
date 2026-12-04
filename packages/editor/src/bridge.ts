@@ -1,4 +1,4 @@
-import { BRIDGE_GLOBAL, type EditorBridge, type EditorBridgeState } from '@pageloom/core';
+import { BRIDGE_GLOBAL, type EditorBridge, type EditorBridgeState } from '@mimicak/pageloom-core';
 import type { EditorStore } from './store';
 
 /**

@@ -1,5 +1,5 @@
 import { useRef, useState, type ElementType } from 'react';
-import { sanitizeHtml, type LinkValue, type MediaValue } from '@pageloom/core';
+import { sanitizeHtml, type LinkValue, type MediaValue } from '@mimicak/pageloom-core';
 import { defineWidget } from '../bind';
 import type { WidgetProps } from '../types';
 import { joinClass, linkAttrs, mediaAlt, mediaUrl, px, toArray, toNumber, toText } from '../util';

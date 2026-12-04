@@ -12,7 +12,7 @@ import {
   type LoomConfig,
   type LoomNode,
   type WidgetDefinition,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { locate, type EditorState } from './store';
 
 export const ALL_STYLE_GROUPS: StyleGroupId[] = [

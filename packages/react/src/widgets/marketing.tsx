@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { sanitizeUrl, type LinkValue, type MediaValue } from '@pageloom/core';
+import { sanitizeUrl, type LinkValue, type MediaValue } from '@mimicak/pageloom-core';
 import { defineWidget } from '../bind';
 import type { FormSubmission, WidgetProps } from '../types';
 import { joinClass, linkAttrs, mediaAlt, mediaUrl, px, toArray, toNumber, toText } from '../util';
@@ -1104,7 +1104,7 @@ function Newsletter({ props, rootProps, node }: WidgetProps<NewsletterProps>) {
       setStatus('success');
       form.reset();
     } catch (error) {
-      if (typeof console !== 'undefined') console.error('@pageloom/react newsletter:', error);
+      if (typeof console !== 'undefined') console.error('@mimicak/pageloom-react newsletter:', error);
       if (alive.current) setStatus('error');
     }
   };

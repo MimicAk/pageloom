@@ -11,5 +11,5 @@ export function isDev(): boolean {
 }
 
 export function devWarn(message: string): void {
-  if (isDev() && typeof console !== 'undefined') console.warn(`@pageloom/react: ${message}`);
+  if (isDev() && typeof console !== 'undefined') console.warn(`@mimicak/pageloom-react: ${message}`);
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { NodeStyle, StyleDeclarations, StyleGroupId, LoomConfig } from '@pageloom/core';
+import type { NodeStyle, StyleDeclarations, StyleGroupId, LoomConfig } from '@mimicak/pageloom-core';
 import { RotateCcw } from 'lucide-react';
 import { useEditor, useEditorState } from '../context';
 import { ColorInput } from '../controls/color';

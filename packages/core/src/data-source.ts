@@ -15,7 +15,7 @@ import { clone, isRecord } from './utils';
 // --- HTTP ----------------------------------------------------------------------
 
 export interface HttpDataSourceOptions {
-  /** Base URL of the @pageloom/server routes, e.g. `/api/loom`. */
+  /** Base URL of the @mimicak/pageloom-server routes, e.g. `/api/loom`. */
   baseUrl: string;
   fetch?: typeof fetch;
   /** Extra headers, e.g. an auth token. May be async. */

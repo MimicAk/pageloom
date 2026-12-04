@@ -1,5 +1,5 @@
 import type { AriaAttributes, ComponentType, ReactNode } from 'react';
-import type { ControlField, LoomConfig, LoomNode, WidgetDefinition } from '@pageloom/core';
+import type { ControlField, LoomConfig, LoomNode, WidgetDefinition } from '@mimicak/pageloom-core';
 
 /** Attributes the renderer builds for a node. Widgets spread them on their root element. */
 export type WidgetRootProps = {

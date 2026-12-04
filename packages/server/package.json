@@ -1,5 +1,5 @@
 {
-  "name": "@pageloom/server",
+  "name": "@mimicak/pageloom-server",
   "version": "0.1.0",
   "description": "Node REST handler and storage adapters for Pageloom",
   "license": "MIT",
@@ -25,7 +25,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@pageloom/core": "workspace:^"
+    "@mimicak/pageloom-core": "workspace:^"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
@@ -40,5 +40,14 @@
     "react",
     "cms",
     "drag-and-drop"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MimicAk/pageloom.git",
+    "directory": "packages/server"
+  },
+  "homepage": "https://github.com/MimicAk/pageloom/tree/main/packages/server#readme",
+  "bugs": {
+    "url": "https://github.com/MimicAk/pageloom/issues"
+  }
 }

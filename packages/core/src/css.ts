@@ -340,7 +340,7 @@ function compileStyled(config: LoomConfig, selector: string, style: NodeStyle | 
 /**
  * All CSS a document needs: every node's style, hidden-on rules, custom CSS,
  * editable overrides and page custom CSS, in that order. Does not include the widgets' own
- * base stylesheet, which ships with @pageloom/react.
+ * base stylesheet, which ships with @mimicak/pageloom-react.
  */
 export function compileDocumentCss(document: LoomDocument, config: LoomConfig): string {
   const out: string[] = [];

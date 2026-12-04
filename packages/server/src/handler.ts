@@ -1,5 +1,5 @@
-import { normalizeDocument, validateDocument } from '@pageloom/core';
-import type { AssetRecord, Stage, LoomDocument, LoomErrorCode } from '@pageloom/core';
+import { normalizeDocument, validateDocument } from '@mimicak/pageloom-core';
+import type { AssetRecord, Stage, LoomDocument, LoomErrorCode } from '@mimicak/pageloom-core';
 import { DEFAULT_ASSET_TYPES, readImageSize, sanitizeAssetName, sniffAssetType } from './assets/sniff';
 import type { AssetStore } from './assets/stores';
 import { ERROR_STATUS, isLoomError, loomError } from './errors';

@@ -1,5 +1,5 @@
 import type { ElementType } from 'react';
-import type { LinkValue } from '@pageloom/core';
+import type { LinkValue } from '@mimicak/pageloom-core';
 import { defineWidget } from '../bind';
 import type { WidgetProps } from '../types';
 import { joinClass, linkAttrs, px, toNumber } from '../util';

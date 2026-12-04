@@ -6,7 +6,7 @@ import {
   type LoomConfig,
   type LoomNode,
   type WidgetDefinition,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { useEditing, useLoom, usePage } from './context';
 import { devWarn, isDev } from './env';
 import { useRegistryVersion } from './registry';

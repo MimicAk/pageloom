@@ -35,7 +35,7 @@ export function Region({ id, title, allowedChildren, as = 'div', className }: Re
 
   if (!page) {
     if (typeof console !== 'undefined') {
-      console.warn(`@pageloom/react: <Region id="${id}"> is outside an <EditablePage> and renders nothing.`);
+      console.warn(`@mimicak/pageloom-react: <Region id="${id}"> is outside an <EditablePage> and renders nothing.`);
     }
     return null;
   }

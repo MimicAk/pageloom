@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { sanitizeHtml, sanitizeUrl } from '@pageloom/core';
+import { sanitizeHtml, sanitizeUrl } from '@mimicak/pageloom-core';
 import { Bold, Eraser, Italic, Link as LinkIcon, List, ListOrdered, Underline, Unlink } from 'lucide-react';
 import type { ControlProps } from '../context';
 import { cx } from '../ui';

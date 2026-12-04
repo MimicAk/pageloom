@@ -1,5 +1,5 @@
 import { createElement, lazy, Suspense, type ComponentType, type ReactNode } from 'react';
-import type { ControlSchema, WidgetDefinition } from '@pageloom/core';
+import type { ControlSchema, WidgetDefinition } from '@mimicak/pageloom-core';
 import type { BoundWidget, ControlsFor, LoomWidget, MapPropsContext } from './types';
 
 /** What `mapProps` returns: the component's props, without the ones the renderer supplies. */

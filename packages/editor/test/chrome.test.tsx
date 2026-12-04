@@ -9,7 +9,7 @@ import {
   type EditorBridge,
   type LoomConfig,
   type LoomNode,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { LoomEditor } from '../src';
 import {
   addUserBlock,

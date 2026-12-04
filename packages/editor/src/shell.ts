@@ -1,4 +1,4 @@
-import type { NodeTemplate, Placement } from '@pageloom/core';
+import type { NodeTemplate, Placement } from '@mimicak/pageloom-core';
 import { templatesOf, type AnyBlock } from './blocks';
 import { panelsPref, rememberWidget, setPanelOpen, toggleBothPanels, type PanelSide } from './prefs';
 import { nodeTitle } from './selectors';

@@ -11,7 +11,7 @@ There are four ways, from least to most involved. Pick the first one that fits.
 | A widget that needs full control of its root element or inline text editing | [`defineWidget`](#7-node-mode-definewidget) | the same, plus on-canvas text editing |
 | A page you wrote by hand | [`Editable` and `Region`](#10-hand-written-pages-editable-and-region) | change marked parts, drop widgets into marked places |
 
-Everything on this page is exported from `@pageloom/react` unless another package is named.
+Everything on this page is exported from `@mimicak/pageloom-react` unless another package is named.
 
 Contents:
 
@@ -53,8 +53,8 @@ export function ProductCard({ title, price, badge, onSale }: ProductCardProps) {
 
 ```tsx
 // loom.config.tsx
-import { defineLoom } from '@pageloom/core';
-import { bindComponent, builtinWidgets } from '@pageloom/react';
+import { defineLoom } from '@mimicak/pageloom-core';
+import { bindComponent, builtinWidgets } from '@mimicak/pageloom-react';
 import { ProductCard } from './ProductCard';
 
 export const productCard = bindComponent(ProductCard, {
@@ -212,7 +212,7 @@ props are the additional ones. A slot name must not also be the name of a contro
 separate chunk that is fetched the first time a page (or the editor's canvas) shows the widget.
 
 ```tsx
-import { bindLazyComponent } from '@pageloom/react';
+import { bindLazyComponent } from '@mimicak/pageloom-react';
 
 export const chart = bindLazyComponent(() => import('./Chart'), {
   type: 'app/chart',
@@ -246,8 +246,8 @@ The editor stores what its controls produce; your component takes what it was wr
 `mapProps` translates between the two, so the component does not change:
 
 ```tsx
-import type { LinkValue, MediaValue } from '@pageloom/core';
-import { bindComponent, linkProps, mediaSrc } from '@pageloom/react';
+import type { LinkValue, MediaValue } from '@mimicak/pageloom-core';
+import { bindComponent, linkProps, mediaSrc } from '@mimicak/pageloom-react';
 
 // The component's own props: plain strings.
 function Hero(props: { heading: string; src: string; alt: string; href?: string; target?: string; rel?: string }) { ... }
@@ -308,12 +308,12 @@ All three accept a stored object or a plain URL string, reject `javascript:` and
 ## 6. Custom control types
 
 A control's `type` can be any string. The built-in names are drawn by the editor; for any other
-name you register a control component **with the editor** (`@pageloom/editor`), not with the
+name you register a control component **with the editor** (`@mimicak/pageloom-editor`), not with the
 renderer:
 
 ```tsx
 // In the code that mounts the editor.
-import { registerControl, type ControlProps } from '@pageloom/editor';
+import { registerControl, type ControlProps } from '@mimicak/pageloom-editor';
 
 function ProductPicker({ id, value, onChange, field }: ControlProps<string>) {
   const products = useProducts();
@@ -338,11 +338,11 @@ controls: { productId: { type: 'app/product', label: 'Product' } }
 A control receives `{ field, name, id, value, onChange, values }`: put `id` on the main input (the
 label points at it), call `onChange(undefined)` to clear the stored value, and read sibling values
 from `values`. `registerControl` returns a function that removes the control again; an editor
-instance can also take controls through its `controls` prop. See the `@pageloom/editor` README for
+instance can also take controls through its `controls` prop. See the `@mimicak/pageloom-editor` README for
 the details.
 
 The stored value must be JSON (strings, numbers, booleans, arrays, plain objects). The renderer
-never needs the control: pages render without `@pageloom/editor` in the bundle. A page whose
+never needs the control: pages render without `@mimicak/pageloom-editor` in the bundle. A page whose
 widget uses a control type that is not registered still renders; only that one field cannot be
 edited.
 
@@ -353,8 +353,8 @@ your own root element (no wrapper), text that is edited directly on the canvas, 
 node.
 
 ```tsx
-import { defineWidget, type WidgetProps } from '@pageloom/react';
-import { sanitizeHtml } from '@pageloom/core';
+import { defineWidget, type WidgetProps } from '@mimicak/pageloom-react';
+import { sanitizeHtml } from '@mimicak/pageloom-core';
 
 interface NoteProps {
   title: string;
@@ -406,7 +406,7 @@ Rules that a node-mode widget must keep:
 - Exactly one root element, with `rootProps` on it, on every render path (also "empty" and
   "loading" states). Returning `null` makes the node unselectable.
 - Stored HTML and URLs are untrusted input: pass HTML through `sanitizeHtml` and URLs through
-  `sanitizeUrl` (both from `@pageloom/core`) or the `mediaSrc` / `linkProps` helpers.
+  `sanitizeUrl` (both from `@mimicak/pageloom-core`) or the `mediaSrc` / `linkProps` helpers.
 - Mark a control `inline: true` only if the component renders that prop as the text of an element
   carrying `data-lm-inline="<prop>"` in edit mode. With a custom `classPrefix` the attribute is
   `data-<prefix>-inline`.
@@ -420,7 +420,7 @@ or a shared package hands its widgets to the app in one value:
 
 ```tsx
 // shop/loom-plugin.tsx
-import { definePlugin } from '@pageloom/react';
+import { definePlugin } from '@mimicak/pageloom-react';
 
 export const shopPlugin = definePlugin({
   name: 'acme/shop',
@@ -445,8 +445,8 @@ export const shopPlugin = definePlugin({
 
 ```tsx
 // loom.config.tsx
-import { defineLoom } from '@pageloom/core';
-import { builtinBlocks, builtinCategories, builtinWidgets, withPlugins } from '@pageloom/react';
+import { defineLoom } from '@mimicak/pageloom-core';
+import { builtinBlocks, builtinCategories, builtinWidgets, withPlugins } from '@mimicak/pageloom-react';
 
 export const loom = defineLoom(
   withPlugins(
@@ -476,7 +476,7 @@ A block's `template` may use any registered widget type. Its `style` replaces th
 Widgets do not have to be known when `defineLoom` runs. A route that loads later can add its own:
 
 ```tsx
-import { registerWidget, unregisterWidget, registerPlugin, useRegisteredWidgets } from '@pageloom/react';
+import { registerWidget, unregisterWidget, registerPlugin, useRegisteredWidgets } from '@mimicak/pageloom-react';
 
 // Add (or replace) one widget. Returns the function that removes it again.
 const remove = registerWidget(loom, productCard);
@@ -526,7 +526,7 @@ When the page stays a React component you write, you do not register widgets for
 You mark them:
 
 ```tsx
-import { EditablePage, Editable, Region } from '@pageloom/react';
+import { EditablePage, Editable, Region } from '@mimicak/pageloom-react';
 
 export function AboutPage() {
   return (
@@ -570,13 +570,13 @@ an `Editable` passes the stored values straight to the component, so give a comp
 `src` / `href` a thin adapter component when you want a `media` or `link` control on it.
 
 The full reference for `EditablePage`, `EditableText`, `EditableImage`, `Editable`, `editable()`
-and `useEditable` is in the [`@pageloom/react` README](../packages/react/README.md#2-hand-written-pages).
+and `useEditable` is in the [`@mimicak/pageloom-react` README](../packages/react/README.md#2-hand-written-pages).
 
 ## 11. Server rendering
 
 - **Bound components** render on the server like any component. `mapProps` runs there too.
 - **Lazy components** depend on the renderer:
-  - `renderToString`, `renderToStaticMarkup` and `renderDocument` (from `@pageloom/react/server`)
+  - `renderToString`, `renderToStaticMarkup` and `renderDocument` (from `@mimicak/pageloom-react/server`)
     do not wait: they output the `fallback` inside the node's wrapper, and the browser loads the
     component after hydration. Nothing throws.
   - Streaming renderers (`renderToPipeableStream`, `renderToReadableStream`, `prerender`) wait

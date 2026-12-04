@@ -6,7 +6,7 @@ import type {
   Stage,
   StoredDocument,
   LoomDocument,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 
 export interface WriteMeta {
   /** Recorded on the revision the write creates. */

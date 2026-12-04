@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { sanitizeHtml, type LinkValue, type MediaValue } from '@pageloom/core';
+import { sanitizeHtml, type LinkValue, type MediaValue } from '@mimicak/pageloom-core';
 import { defineWidget } from '../bind';
 import type { WidgetProps } from '../types';
 import { joinClass, linkAttrs, mediaAlt, mediaUrl, px, toArray, toNumber, toText } from '../util';
@@ -1180,7 +1180,7 @@ export const codeBlock = defineWidget<CodeBlockProps>({
     copiedLabel: { type: 'text', label: 'Label after copying' },
   },
   defaultProps: {
-    code: 'npm install @pageloom/react',
+    code: 'npm install @mimicak/pageloom-react',
     language: '',
     title: '',
     showCopy: true,

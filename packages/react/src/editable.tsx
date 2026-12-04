@@ -19,7 +19,7 @@ import {
   type EditableRegistration,
   type MediaValue,
   type StyleGroupId,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { usePage, useLoom } from './context';
 import { dataAttr, joinClass, mediaUrl, metaAttributes } from './util';
 import type { ControlsFor } from './types';

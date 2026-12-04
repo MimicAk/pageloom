@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import { createNode, defineLoom, normalizeControls, type LoomNode } from '@pageloom/core';
+import { createNode, defineLoom, normalizeControls, type LoomNode } from '@mimicak/pageloom-core';
 import { LoomPage, builtinCategories, builtinWidgets, getBaseCss, resolveIcon } from '../src/index';
 import * as api from '../src/index';
 import { renderDocument } from '../src/server';

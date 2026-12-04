@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import type { Placement } from '@pageloom/core';
+import type { Placement } from '@mimicak/pageloom-core';
 import { LayoutTemplate, Plus } from 'lucide-react';
 import { LAYOUTS, layoutTemplate, userBlocksPref, type LayoutId } from '../blocks';
 import { useEditor } from '../context';

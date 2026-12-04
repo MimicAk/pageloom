@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import type { Placement } from '@pageloom/core';
+import type { Placement } from '@mimicak/pageloom-core';
 import { Search } from 'lucide-react';
 import { allBlocks, userBlocksPref } from './blocks';
 import { useEditor, type EditorEnv } from './context';

@@ -10,7 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import type { AreaRef, LoomConfig, LoomDocument, LoomNode, Placement } from '@pageloom/core';
+import type { AreaRef, LoomConfig, LoomDocument, LoomNode, Placement } from '@mimicak/pageloom-core';
 import {
   ChevronRight,
   ChevronsDownUp,

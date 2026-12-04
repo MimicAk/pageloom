@@ -1,4 +1,4 @@
-# @pageloom/react
+# @mimicak/pageloom-react
 
 The page runtime of Pageloom: it renders pages built in the visual editor, makes hand-written
 React pages editable, and lets you offer your own components in the editor.
@@ -10,7 +10,7 @@ React pages editable, and lets you offer your own components in the editor.
 - Stored HTML and URLs are sanitised before they reach the DOM.
 
 ```
-pnpm add @pageloom/core @pageloom/react
+pnpm add @mimicak/pageloom-core @mimicak/pageloom-react
 ```
 
 ## Setup
@@ -19,8 +19,8 @@ Create one config and share it between the runtime, the editor and the server.
 
 ```tsx
 // loom.config.ts
-import { defineLoom, createHttpDataSource } from '@pageloom/core';
-import { builtinWidgets } from '@pageloom/react';
+import { defineLoom, createHttpDataSource } from '@mimicak/pageloom-core';
+import { builtinWidgets } from '@mimicak/pageloom-react';
 
 export const loom = defineLoom({ widgets: [...builtinWidgets] });
 export const dataSource = createHttpDataSource('/api/loom');
@@ -28,7 +28,7 @@ export const dataSource = createHttpDataSource('/api/loom');
 
 ```tsx
 // App.tsx
-import { LoomProvider } from '@pageloom/react';
+import { LoomProvider } from '@mimicak/pageloom-react';
 import { loom, dataSource } from './loom.config';
 
 export function App() {
@@ -56,7 +56,7 @@ In the Next.js App Router, use these components from a client component (`'use c
 ## 1. Pages built in the editor
 
 ```tsx
-import { LoomPage } from '@pageloom/react';
+import { LoomPage } from '@mimicak/pageloom-react';
 
 export function LandingPage() {
   return <LoomPage pageKey="landing" fallback={<Spinner />} />;
@@ -84,7 +84,7 @@ error boundary and renders nothing, so the rest of the page stays up.
 Keep writing the page yourself, and mark what editors may change.
 
 ```tsx
-import { EditablePage, EditableText, EditableImage, Editable, Region } from '@pageloom/react';
+import { EditablePage, EditableText, EditableImage, Editable, Region } from '@mimicak/pageloom-react';
 
 export function AboutPage() {
   return (
@@ -167,7 +167,7 @@ Use `wrapper="li"` for another tag, or `wrapper={false}` to receive `className` 
 Declare the options once with the HOC form:
 
 ```tsx
-import { editable } from '@pageloom/react';
+import { editable } from '@mimicak/pageloom-react';
 
 export const EditableTeamCard = editable(TeamCard, {
   title: 'Team card',
@@ -201,8 +201,8 @@ function Price({ id, amount }: { id: string; amount: string }) {
 ## 3. Your components as widgets
 
 ```tsx
-import { bindComponent, builtinWidgets } from '@pageloom/react';
-import { defineLoom } from '@pageloom/core';
+import { bindComponent, builtinWidgets } from '@mimicak/pageloom-react';
+import { defineLoom } from '@mimicak/pageloom-core';
 import { ProductCard } from './ProductCard';
 
 const productCard = bindComponent(ProductCard, {
@@ -265,7 +265,7 @@ const hero = bindComponent(Hero, {
 For full control over the root element, write a widget in node mode:
 
 ```tsx
-import { defineWidget, type WidgetProps } from '@pageloom/react';
+import { defineWidget, type WidgetProps } from '@mimicak/pageloom-react';
 
 function Badge({ props, rootProps }: WidgetProps<{ label: string }>) {
   return <span {...rootProps}>{props.label}</span>; // rootProps must go on the root element
@@ -301,7 +301,7 @@ Each is also exported by name in camel case (`heading`, `iconBox`, `navMenu`, `c
 `builtinCategories` to `defineLoom` so the palette shows their titles:
 
 ```ts
-import { builtinBlocks, builtinCategories, builtinWidgets } from '@pageloom/react';
+import { builtinBlocks, builtinCategories, builtinWidgets } from '@mimicak/pageloom-react';
 
 export const loom = defineLoom({
   widgets: builtinWidgets,
@@ -419,7 +419,7 @@ styled. No component touches `window` while rendering.
 For static output without your app:
 
 ```ts
-import { renderDocument } from '@pageloom/react/server';
+import { renderDocument } from '@mimicak/pageloom-react/server';
 
 const { html, css } = renderDocument(document, loom);
 // css: the widgets' stylesheet + this page's styles. html: the page markup, without <style> tags.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
-import { compileDocumentCss } from '@pageloom/core';
+import { compileDocumentCss } from '@mimicak/pageloom-core';
 import { EditablePage, EditableText, Region, LoomPage, getBaseCss } from '../src/index';
 import { renderDocument } from '../src/server';
 import { Providers, makeConfig, makeDocument, n } from './helpers';

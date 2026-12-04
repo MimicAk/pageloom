@@ -7,7 +7,7 @@ import {
   type LoomConfig,
   type LoomDataSource,
   type LoomDocument,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { createEditorStore, type EditorStore } from '../src/store';
 
 export function testConfig(): LoomConfig {

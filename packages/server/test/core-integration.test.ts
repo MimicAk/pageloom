@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { createHttpDataSource, normalizeDocument } from '@pageloom/core';
+import { createHttpDataSource, normalizeDocument } from '@mimicak/pageloom-core';
 import express from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryAssetStore, createMemoryStorage, createLoomHandler, toExpress } from '../src/index';
@@ -44,7 +44,7 @@ async function start() {
   return { origin, handler };
 }
 
-describe.skipIf(!coreReady)('with the real @pageloom/core', () => {
+describe.skipIf(!coreReady)('with the real @mimicak/pageloom-core', () => {
   it('normalises what it stores and rejects documents core calls invalid', async () => {
     const { handler } = await start();
     const put = async (document: unknown) => {

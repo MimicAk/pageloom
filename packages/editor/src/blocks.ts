@@ -8,7 +8,7 @@ import {
   type NodeStyle,
   type NodeTemplate,
   type WidgetDefinition,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { searchItem, type Range } from './fuzzy';
 import { createPref } from './prefs';
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { sanitizeUrl, type AssetRecord, type MediaValue, type LoomDataSource } from '@pageloom/core';
+import { sanitizeUrl, type AssetRecord, type MediaValue, type LoomDataSource } from '@mimicak/pageloom-core';
 import { FileText, ImagePlus, Upload } from 'lucide-react';
 import { useEditorOptional, type ControlProps } from '../context';
 import { Button, cx, Dialog } from '../ui';

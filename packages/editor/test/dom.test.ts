@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { defineLoom, type Placement } from '@pageloom/core';
+import { defineLoom, type Placement } from '@mimicak/pageloom-core';
 import {
   attrSelector,
   canvasAttrs,

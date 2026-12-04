@@ -1,5 +1,5 @@
 {
-  "name": "@pageloom/editor",
+  "name": "@mimicak/pageloom-editor",
   "version": "0.1.0",
   "description": "Visual editor UI for Pageloom",
   "license": "MIT",
@@ -26,8 +26,8 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@pageloom/core": "workspace:^",
-    "@pageloom/react": "workspace:^",
+    "@mimicak/pageloom-core": "workspace:^",
+    "@mimicak/pageloom-react": "workspace:^",
     "lucide-react": "^1.86.0"
   },
   "devDependencies": {
@@ -47,5 +47,14 @@
     "react",
     "cms",
     "drag-and-drop"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MimicAk/pageloom.git",
+    "directory": "packages/editor"
+  },
+  "homepage": "https://github.com/MimicAk/pageloom/tree/main/packages/editor#readme",
+  "bugs": {
+    "url": "https://github.com/MimicAk/pageloom/issues"
+  }
 }

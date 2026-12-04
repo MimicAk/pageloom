@@ -1,5 +1,5 @@
 {
-  "name": "@pageloom/core",
+  "name": "@mimicak/pageloom-core",
   "version": "0.1.0",
   "description": "Document model, tree operations and CSS compiler for Pageloom",
   "license": "MIT",
@@ -33,5 +33,14 @@
     "react",
     "cms",
     "drag-and-drop"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MimicAk/pageloom.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/MimicAk/pageloom/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/MimicAk/pageloom/issues"
+  }
 }

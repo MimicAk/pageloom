@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { LoomConfig, LoomDocument, Placement } from '@pageloom/core';
+import type { LoomConfig, LoomDocument, Placement } from '@mimicak/pageloom-core';
 import { ArrowDown, ArrowUp, Ban, Copy, CornerLeftUp, Ellipsis, GripVertical, Plus, SquareDashed, Trash2 } from 'lucide-react';
 import { useEditor, useEditorState } from '../context';
 import { attrSelector, elementFor, rectOf, type CanvasAttrs } from '../dom';

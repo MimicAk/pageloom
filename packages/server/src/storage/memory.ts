@@ -1,4 +1,4 @@
-import type { DocumentSummary, RevisionSummary, StoredDocument, LoomDocument } from '@pageloom/core';
+import type { DocumentSummary, RevisionSummary, StoredDocument, LoomDocument } from '@mimicak/pageloom-core';
 import { loomError } from '../errors';
 import { assertValidKey } from '../keys';
 import { clone, documentTitle, makeRevisionId, resolveLimits } from './types';

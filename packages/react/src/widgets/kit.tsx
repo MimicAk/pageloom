@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, type CSSProperties } from 'react';
 import { icons, type LucideIcon } from 'lucide-react';
-import { widgetClass, type LoomConfig } from '@pageloom/core';
+import { widgetClass, type LoomConfig } from '@mimicak/pageloom-core';
 import { useEditing, usePage, useLoom } from '../context';
 import type { LoomRuntimeOptions } from '../types';
 

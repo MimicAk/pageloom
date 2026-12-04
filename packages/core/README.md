@@ -1,4 +1,4 @@
-# @pageloom/core
+# @mimicak/pageloom-core
 
 The framework-free heart of Pageloom: the document model, immutable tree operations, the CSS
 compiler, control helpers, undo history, validation, HTML/URL/CSS sanitisers, data-source clients
@@ -10,7 +10,7 @@ No React, no Node-only APIs, no runtime dependencies. It runs in browsers and in
 import {
   defineLoom, createEmptyDocument, createNode, insertNode, updateNodeProps,
   compileDocumentCss, createHistory, createHttpDataSource,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 
 const config = defineLoom({ widgets: [/* WidgetDefinition[] */] });
 let document = createEmptyDocument('home', 'Home');
@@ -160,7 +160,7 @@ authorisation, and the `html` widget's raw HTML is by design not sanitised.
 Both implement `LoomDataSource` and throw `LoomError` (`code`, `status`, `message`).
 
 `createHttpDataSource('/api/loom')` or `createHttpDataSource({ baseUrl, fetch?, headers?, credentials? })`
-talks to `@pageloom/server` exactly as the REST table in `docs/CONTRACTS.md` describes: page keys
+talks to `@mimicak/pageloom-server` exactly as the REST table in `docs/CONTRACTS.md` describes: page keys
 travel as `?key=`, `getDocument` returns `null` on 404, error bodies `{ error: { code, message } }`
 become `LoomError`s (without a body the code comes from the HTTP status), network failures are
 `internal` with status 0, uploads are `multipart/form-data` with the field `file`. `headers` may be
@@ -194,7 +194,7 @@ any of those as a JSON string. It never throws; problems come back as `warnings`
 - Global colours/fonts and dynamic values cannot be resolved and are skipped with one warning each.
 - Unknown widgets become an `html` widget showing "Unsupported widget: <type>" plus a warning.
 
-Widget mapping and the props written (the built-in widgets in `@pageloom/react` read these):
+Widget mapping and the props written (the built-in widgets in `@mimicak/pageloom-react` read these):
 
 | Old widget | Type | Props | Styles on the node |
 |---|---|---|---|
@@ -221,5 +221,5 @@ shape dividers, entrance animations and per-widget hover transitions are not imp
 ```
 pnpm exec tsc -p packages/core
 pnpm exec vitest run packages/core
-pnpm --filter @pageloom/core build
+pnpm --filter @mimicak/pageloom-core build
 ```

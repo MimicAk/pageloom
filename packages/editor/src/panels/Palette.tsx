@@ -1,5 +1,5 @@
 import { memo, useMemo, useState, useSyncExternalStore } from 'react';
-import type { LoomConfig, WidgetDefinition } from '@pageloom/core';
+import type { LoomConfig, WidgetDefinition } from '@mimicak/pageloom-core';
 import { ChevronRight, LayoutGrid, List, Search, Star, X } from 'lucide-react';
 import { useEditor } from '../context';
 import { humanize } from '../controls/FieldList';

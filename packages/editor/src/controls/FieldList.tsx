@@ -1,5 +1,5 @@
 import { memo, type ReactNode } from 'react';
-import { isFieldVisible, type ControlField } from '@pageloom/core';
+import { isFieldVisible, type ControlField } from '@mimicak/pageloom-core';
 import { RotateCcw } from 'lucide-react';
 import { useEditorOptional, type ControlProps } from '../context';
 import { cx } from '../ui';

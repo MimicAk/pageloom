@@ -21,7 +21,7 @@ import {
   validateDocument,
   walkDocument,
   type LoomNode,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { config, deepFreeze, ids, n, sampleDocument } from './helpers';
 
 describe('ids and documents', () => {

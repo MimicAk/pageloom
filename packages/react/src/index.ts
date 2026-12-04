@@ -1,4 +1,4 @@
-// @pageloom/react: page runtime. See docs/CONTRACTS.md and this package's README.
+// @mimicak/pageloom-react: page runtime. See docs/CONTRACTS.md and this package's README.
 export { LoomProvider, type LoomProviderProps } from './provider';
 export {
   LoomPage,

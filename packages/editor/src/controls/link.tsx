@@ -1,4 +1,4 @@
-import type { LinkValue } from '@pageloom/core';
+import type { LinkValue } from '@mimicak/pageloom-core';
 import type { ControlProps } from '../context';
 
 function relTokens(rel: string | undefined): string[] {

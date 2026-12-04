@@ -14,11 +14,11 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "paths": {
-      "@pageloom/core": ["./packages/core/src/index.ts"],
-      "@pageloom/react": ["./packages/react/src/index.ts"],
-      "@pageloom/react/server": ["./packages/react/src/server.ts"],
-      "@pageloom/editor": ["./packages/editor/src/index.ts"],
-      "@pageloom/server": ["./packages/server/src/index.ts"]
+      "@mimicak/pageloom-core": ["./packages/core/src/index.ts"],
+      "@mimicak/pageloom-react": ["./packages/react/src/index.ts"],
+      "@mimicak/pageloom-react/server": ["./packages/react/src/server.ts"],
+      "@mimicak/pageloom-editor": ["./packages/editor/src/index.ts"],
+      "@mimicak/pageloom-server": ["./packages/server/src/index.ts"]
     }
   }
 }

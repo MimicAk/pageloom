@@ -7,7 +7,7 @@ import {
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import { sanitizeHtml, sanitizeUrl, type LinkValue } from '@pageloom/core';
+import { sanitizeHtml, sanitizeUrl, type LinkValue } from '@mimicak/pageloom-core';
 import { defineWidget } from '../bind';
 import type { FormSubmission, FormValue, WidgetProps } from '../types';
 import { joinClass, linkAttrs, toArray, toNumber, toText } from '../util';
@@ -351,7 +351,7 @@ function Form({ props, rootProps, node }: WidgetProps<FormProps>) {
       setStatus('success');
       form.reset();
     } catch (error) {
-      if (typeof console !== 'undefined') console.error('@pageloom/react form:', error);
+      if (typeof console !== 'undefined') console.error('@mimicak/pageloom-react form:', error);
       if (alive.current) setStatus('error');
     }
   };

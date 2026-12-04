@@ -5,7 +5,7 @@ import {
   createHttpDataSource,
   createMemoryDataSource,
   type LoomDocument,
-} from '@pageloom/core';
+} from '@mimicak/pageloom-core';
 import { n } from './helpers';
 
 const doc = (key: string, text = 'v1'): LoomDocument => ({

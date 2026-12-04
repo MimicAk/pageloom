@@ -1,4 +1,4 @@
-import type { AreaRef, Placement, Selection, LoomConfig, LoomDocument, LoomNode } from '@pageloom/core';
+import type { AreaRef, Placement, Selection, LoomConfig, LoomDocument, LoomNode } from '@mimicak/pageloom-core';
 import { computeDropPosition, containsPoint, detectAxis, isNearEdge, type Point, type Rect } from './drop';
 import { childrenOf, locate, placementAt, slotName } from './store';
 

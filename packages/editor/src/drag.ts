@@ -1,4 +1,4 @@
-import type { NodeTemplate } from '@pageloom/core';
+import type { NodeTemplate } from '@mimicak/pageloom-core';
 import type { CanvasAttrs } from './dom';
 import { resolveDrop, type DropTarget } from './dom';
 import { autoScrollSpeed, type Rect } from './drop';

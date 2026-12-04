@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BRIDGE_GLOBAL } from '@pageloom/core';
+import { BRIDGE_GLOBAL } from '@mimicak/pageloom-core';
 import { createBridge, installBridge } from '../src/bridge';
 import { loadedStore } from './helpers';
 

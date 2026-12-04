@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { sanitizeUrl, widgetClass, type LinkValue } from '@pageloom/core';
+import { sanitizeUrl, widgetClass, type LinkValue } from '@mimicak/pageloom-core';
 import { defineWidget } from '../bind';
 import type { WidgetProps } from '../types';
 import { dataAttr, joinClass, linkAttrs, px, toArray, toNumber, toText } from '../util';

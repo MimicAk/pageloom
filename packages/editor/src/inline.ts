@@ -1,4 +1,4 @@
-import { sanitizeHtml } from '@pageloom/core';
+import { sanitizeHtml } from '@mimicak/pageloom-core';
 
 export interface InlineEditOptions {
   /** `text`: one line, Enter commits. `textarea`: line breaks allowed. `richtext`: HTML. */

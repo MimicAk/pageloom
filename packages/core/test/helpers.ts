@@ -1,4 +1,4 @@
-import { createEmptyDocument, defineLoom, type LoomDocument, type LoomNode } from '@pageloom/core';
+import { createEmptyDocument, defineLoom, type LoomDocument, type LoomNode } from '@mimicak/pageloom-core';
 
 export const config = defineLoom({
   widgets: [

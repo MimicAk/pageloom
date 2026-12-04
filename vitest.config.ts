@@ -7,11 +7,11 @@ const src = (pkg: string, file = 'index.ts') =>
 export default defineConfig({
   resolve: {
     alias: [
-      { find: '@pageloom/react/server', replacement: src('react', 'server.ts') },
-      { find: '@pageloom/core', replacement: src('core') },
-      { find: '@pageloom/react', replacement: src('react') },
-      { find: '@pageloom/editor', replacement: src('editor') },
-      { find: '@pageloom/server', replacement: src('server') },
+      { find: '@mimicak/pageloom-react/server', replacement: src('react', 'server.ts') },
+      { find: '@mimicak/pageloom-core', replacement: src('core') },
+      { find: '@mimicak/pageloom-react', replacement: src('react') },
+      { find: '@mimicak/pageloom-editor', replacement: src('editor') },
+      { find: '@mimicak/pageloom-server', replacement: src('server') },
     ],
   },
   test: {

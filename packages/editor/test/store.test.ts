@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createMemoryDataSource, LoomError, type LoomDataSource } from '@pageloom/core';
+import { createMemoryDataSource, LoomError, type LoomDataSource } from '@mimicak/pageloom-core';
 import { attachAutosave, createEditorStore, isDirty, locate } from '../src/store';
 import { childIds, loadedStore, rootIds, seedDocument, testConfig } from './helpers';
 

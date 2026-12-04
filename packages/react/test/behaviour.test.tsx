@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import type { LoomNode } from '@pageloom/core';
+import type { LoomNode } from '@mimicak/pageloom-core';
 import { LoomPage } from '../src/index';
 import { splitCells } from '../src/widgets/content';
 import { faqSchema } from '../src/widgets/disclosure';

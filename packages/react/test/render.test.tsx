@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import { createMemoryDataSource } from '@pageloom/core';
+import { createMemoryDataSource } from '@mimicak/pageloom-core';
 import { LoomPage, defineWidget, getBaseCss, useLoomDocument, type WidgetProps } from '../src/index';
 import { Providers, makeConfig, makeDocument, n } from './helpers';
 

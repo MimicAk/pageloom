@@ -1,5 +1,5 @@
 import { useEffect, useState, type ElementType } from 'react';
-import { sanitizeUrl } from '@pageloom/core';
+import { sanitizeUrl } from '@mimicak/pageloom-core';
 import type { FormSubmission } from '../types';
 import type { WidgetKit } from './kit';
 

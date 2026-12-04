@@ -1,4 +1,4 @@
-import type { WidgetCategory, WidgetDefinition } from '@pageloom/core';
+import type { WidgetCategory, WidgetDefinition } from '@mimicak/pageloom-core';
 import { container, divider, grid, spacer } from './layout';
 import { alert, button, counter, heading, html, icon, iconBox, progress, socialIcons, testimonial, text } from './basic';
 import { carousel, gallery, image, video } from './media';

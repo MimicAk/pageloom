@@ -6,10 +6,10 @@ developers become editable.
 
 | Package | What it is |
 |---|---|
-| [`@pageloom/core`](packages/core/README.md) | Page document model, tree operations, CSS compiler, sanitisers, data-source clients, importer for pages from the PHP InQ Builder |
-| [`@pageloom/react`](packages/react/README.md) | Page runtime: renderer, 23 built-in widgets, `<Region>` / `<Editable>` for hand-written pages, `bindComponent` for your own components |
-| [`@pageloom/editor`](packages/editor/README.md) | The visual editor (`<LoomEditor>`) |
-| [`@pageloom/server`](packages/server/README.md) | Node REST handler (Express, Next.js, plain Node), file / SQL storage, uploads, auth hook |
+| [`@mimicak/pageloom-core`](packages/core/README.md) | Page document model, tree operations, CSS compiler, sanitisers, data-source clients, importer for pages from the PHP InQ Builder |
+| [`@mimicak/pageloom-react`](packages/react/README.md) | Page runtime: renderer, 23 built-in widgets, `<Region>` / `<Editable>` for hand-written pages, `bindComponent` for your own components |
+| [`@mimicak/pageloom-editor`](packages/editor/README.md) | The visual editor (`<LoomEditor>`) |
+| [`@mimicak/pageloom-server`](packages/server/README.md) | Node REST handler (Express, Next.js, plain Node), file / SQL storage, uploads, auth hook |
 
 Every class name and data attribute on your pages starts with a prefix you choose
 (`defineLoom({ classPrefix })`, default `lm`). The editor's own UI uses `lme-`.

@@ -1,7 +1,7 @@
-# @pageloom/editor
+# @mimicak/pageloom-editor
 
 The visual editor for Pageloom: a full-screen React component that edits a page of your app in
-place. The page itself runs in an iframe, rendered by your own route with `@pageloom/react`, so
+place. The page itself runs in an iframe, rendered by your own route with `@mimicak/pageloom-react`, so
 what you edit is the real page with your real components and styles.
 
 ## What is in it
@@ -62,13 +62,13 @@ editor works the same (without remembering) where storage is unavailable.
 
 You need two routes on the same origin:
 
-1. **The page route** renders the page with `@pageloom/react` (see that package's README). When
+1. **The page route** renders the page with `@mimicak/pageloom-react` (see that package's README). When
    the address carries `?lm-edit=1` the runtime switches to edit mode and talks to the editor.
 2. **The editor route** renders `<LoomEditor>`, usually behind your own login.
 
 ```tsx
 // app/loom.ts: one config, shared by the page route and the editor route
-import { defineLoom, createHttpDataSource } from '@pageloom/core';
+import { defineLoom, createHttpDataSource } from '@mimicak/pageloom-core';
 
 export const loom = defineLoom({ /* widgets, tokens, breakpoints, classPrefix … */ });
 export const dataSource = createHttpDataSource('/api/loom');
@@ -76,8 +76,8 @@ export const dataSource = createHttpDataSource('/api/loom');
 
 ```tsx
 // app/routes/edit.tsx
-import { LoomEditor } from '@pageloom/editor';
-import '@pageloom/editor/styles.css';
+import { LoomEditor } from '@mimicak/pageloom-editor';
+import '@mimicak/pageloom-editor/styles.css';
 import { loom, dataSource } from '../loom';
 
 export function EditPage({ pageKey }: { pageKey: string }) {
@@ -101,7 +101,7 @@ only (it uses `window`); with a server-rendering framework, load it without SSR.
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `config` | `LoomConfig` | The same object the page route uses. Widgets, categories, tokens, breakpoints and the class prefix are read from it. |
-| `dataSource` | `LoomDataSource` | Loads and saves the document, revisions and assets. `createHttpDataSource` for `@pageloom/server`, `createMemoryDataSource` for demos and tests. |
+| `dataSource` | `LoomDataSource` | Loads and saves the document, revisions and assets. `createHttpDataSource` for `@mimicak/pageloom-server`, `createMemoryDataSource` for demos and tests. |
 | `pageKey` | `string` | Which page to edit. |
 | `previewUrl` | `string \| (pageKey) => string` | Address of the page route. Must be same-origin. The editor adds `?lm-edit=1`. |
 | `onExit` | `() => void` | Optional. Shows a "leave" button; called after the user confirmed leaving with unsaved changes. |
@@ -114,7 +114,7 @@ only (it uses `window`); with a server-rendering framework, load it without SSR.
 
 ### What the page must provide
 
-Nothing beyond rendering with `@pageloom/react`. The editor finds things on the page by the
+Nothing beyond rendering with `@mimicak/pageloom-react`. The editor finds things on the page by the
 attributes the runtime writes (`data-<prefix>-id`, `-root`, `-region`, `-editable`, `-empty`,
 `-inline`; the prefix is `config.classPrefix`, `lm` by default), and the runtime reads the live
 document from the bridge the editor puts on `window`.
@@ -198,7 +198,7 @@ A control is a React component that edits one prop. Give the field a `type` of y
 widget's `controls`, then tell the editor which component draws it.
 
 ```tsx
-import type { ControlProps } from '@pageloom/editor';
+import type { ControlProps } from '@mimicak/pageloom-editor';
 
 export function RatingControl({ id, field, value, onChange }: ControlProps<number>) {
   const max = field.max ?? 5;
@@ -232,7 +232,7 @@ Register it in one of two ways:
 
 ```tsx
 // 1. For every editor in the app, once at start-up. Returns a function that removes it.
-import { registerControl } from '@pageloom/editor';
+import { registerControl } from '@mimicak/pageloom-editor';
 registerControl('rating', RatingControl);
 
 // 2. For one editor only. Wins over registerControl and over built-ins.
@@ -281,7 +281,7 @@ The store gained `insertTemplate` / `canInsertTemplate` (a block as one undo ste
 ```
 pnpm exec tsc -p packages/editor
 pnpm exec vitest run packages/editor
-pnpm --filter @pageloom/editor build
+pnpm --filter @mimicak/pageloom-editor build
 ```
 
 The build writes `dist/index.js`, `dist/index.cjs`, type declarations and `dist/styles.css`.

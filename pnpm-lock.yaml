@@ -41,16 +41,16 @@ importers:
 
   examples/demo:
     dependencies:
-      '@pageloom/core':
+      '@mimicak/pageloom-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@pageloom/editor':
+      '@mimicak/pageloom-editor':
         specifier: workspace:*
         version: link:../../packages/editor
-      '@pageloom/react':
+      '@mimicak/pageloom-react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@pageloom/server':
+      '@mimicak/pageloom-server':
         specifier: workspace:*
         version: link:../../packages/server
       '@vitejs/plugin-react':
@@ -76,10 +76,10 @@ importers:
 
   packages/editor:
     dependencies:
-      '@pageloom/core':
+      '@mimicak/pageloom-core':
         specifier: workspace:^
         version: link:../core
-      '@pageloom/react':
+      '@mimicak/pageloom-react':
         specifier: workspace:^
         version: link:../react
       lucide-react:
@@ -95,7 +95,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@pageloom/core':
+      '@mimicak/pageloom-core':
         specifier: workspace:^
         version: link:../core
       lucide-react:
@@ -111,7 +111,7 @@ importers:
 
   packages/server:
     dependencies:
-      '@pageloom/core':
+      '@mimicak/pageloom-core':
         specifier: workspace:^
         version: link:../core
     devDependencies:

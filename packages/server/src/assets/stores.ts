@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm, stat } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { Readable } from 'node:stream';
-import type { AssetRecord } from '@pageloom/core';
+import type { AssetRecord } from '@mimicak/pageloom-core';
 import { writeFileAtomic } from '../storage/file';
 import { KNOWN_ASSET_TYPES, sanitizeAssetName } from './sniff';
 

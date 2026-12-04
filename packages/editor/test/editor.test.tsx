@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { BRIDGE_GLOBAL, createMemoryDataSource, type EditorBridge, type LoomNode } from '@pageloom/core';
+import { BRIDGE_GLOBAL, createMemoryDataSource, type EditorBridge, type LoomNode } from '@mimicak/pageloom-core';
 import { buildCanvasUrl, LoomEditor } from '../src';
 import { canvasCss } from '../src/canvas/Canvas';
 import { groupWidgets } from '../src/panels/Palette';

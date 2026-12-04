@@ -1,5 +1,5 @@
 import { createContext, useContext, useSyncExternalStore, type ComponentType } from 'react';
-import type { ControlField, Selection, LoomConfig, LoomDataSource } from '@pageloom/core';
+import type { ControlField, Selection, LoomConfig, LoomDataSource } from '@mimicak/pageloom-core';
 import type { CanvasHandle, DragController } from './drag';
 import type { EditorActions, Shell, ShellState } from './shell';
 import type { EditorState, EditorStore } from './store';

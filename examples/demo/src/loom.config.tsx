@@ -1,4 +1,4 @@
-import { createHttpDataSource, defineLoom, type LinkValue, type MediaValue } from '@pageloom/core';
+import { createHttpDataSource, defineLoom, type LinkValue, type MediaValue } from '@mimicak/pageloom-core';
 import {
   bindComponent,
   bindLazyComponent,
@@ -9,7 +9,7 @@ import {
   linkProps,
   mediaProps,
   withPlugins,
-} from '@pageloom/react';
+} from '@mimicak/pageloom-react';
 import { FeaturePanel } from './components/FeaturePanel';
 import { PricingCard } from './components/PricingCard';
 import { ProfileCard } from './components/ProfileCard';

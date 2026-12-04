@@ -1,7 +1,7 @@
-// @pageloom/react/server: render a document to HTML and CSS without a browser.
+// @mimicak/pageloom-react/server: render a document to HTML and CSS without a browser.
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { compileDocumentCss, type LoomConfig, type LoomDocument } from '@pageloom/core';
+import { compileDocumentCss, type LoomConfig, type LoomDocument } from '@mimicak/pageloom-core';
 import { getBaseCss } from './base-css';
 import { LoomPage } from './page';
 import { LoomProvider, type LoomProviderProps } from './provider';

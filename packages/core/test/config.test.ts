@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defineLoom } from '@pageloom/core';
+import { defineLoom } from '@mimicak/pageloom-core';
 
 describe('defineLoom', () => {
   it('applies defaults and registers widgets', () => {

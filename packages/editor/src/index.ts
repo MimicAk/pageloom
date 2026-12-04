@@ -1,8 +1,8 @@
 /**
- * @pageloom/editor: the visual editor UI.
+ * @mimicak/pageloom-editor: the visual editor UI.
  *
- *   import { LoomEditor } from '@pageloom/editor';
- *   import '@pageloom/editor/styles.css';
+ *   import { LoomEditor } from '@mimicak/pageloom-editor';
+ *   import '@mimicak/pageloom-editor/styles.css';
  */
 export { LoomEditor, buildCanvasUrl, type LoomEditorProps } from './LoomEditor';
 

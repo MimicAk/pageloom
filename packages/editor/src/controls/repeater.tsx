@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { collectDefaults } from '@pageloom/core';
+import { collectDefaults } from '@mimicak/pageloom-core';
 import { ChevronDown, ChevronUp, Copy, GripVertical, Plus, Trash2 } from 'lucide-react';
 import type { ControlProps } from '../context';
 import { cx, IconButton } from '../ui';
