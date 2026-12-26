@@ -1,7 +1,7 @@
 {
   "name": "pageloom",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pageloom: a standalone React + Node visual page builder that can be embedded in any project.",
   "type": "module",
   "scripts": {

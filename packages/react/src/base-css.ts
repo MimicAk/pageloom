@@ -42,10 +42,10 @@ const TEMPLATE = `
 :where(.{w}text) > :where(:last-child){margin-bottom:0}
 
 :where(.{w}image){margin:0;max-width:100%}
-:where(.{w}image__img){display:block;max-width:100%;height:auto}
-:where(.{w}image--cover,.{w}image--contain) :where(.{w}image__img){width:100%;height:100%}
-:where(.{w}image--cover) :where(.{w}image__img){object-fit:cover}
-:where(.{w}image--contain) :where(.{w}image__img){object-fit:contain}
+:where(.{w}image__img){display:block;max-width:100%;width:var(--{p}img-w,auto);height:var(--{p}img-h,auto);aspect-ratio:var(--{p}img-ratio,auto);object-fit:var(--{p}img-fit,fill)}
+:where(.{w}image--cover,.{w}image--contain) :where(.{w}image__img){width:var(--{p}img-w,100%);height:var(--{p}img-h,100%)}
+:where(.{w}image--cover) :where(.{w}image__img){object-fit:var(--{p}img-fit,cover)}
+:where(.{w}image--contain) :where(.{w}image__img){object-fit:var(--{p}img-fit,contain)}
 :where(.{w}image__link){display:block;height:100%}
 :where(.{w}image__caption){margin-top:.5em;font-size:.875em;opacity:.8}
 :where(.{w}image__placeholder,.{w}video__placeholder,.{w}gallery__placeholder,.{w}carousel__placeholder){display:flex;align-items:center;justify-content:center;gap:.5em;box-sizing:border-box;min-height:120px;width:100%;border:1px dashed currentColor;border-radius:4px;opacity:.6}

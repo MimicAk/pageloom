@@ -20,6 +20,7 @@ import { cx } from '../ui';
 import { Breadcrumb } from './Breadcrumb';
 import { Onboarding } from './Onboarding';
 import { Overlays } from './Overlays';
+import { ResizeHandles } from './ResizeHandles';
 
 export const PREVIEW_ATTR = 'data-lme-preview';
 const STYLE_ATTR = 'data-lme-canvas';
@@ -365,6 +366,7 @@ export function Canvas({ src }: { src: string }) {
           />
           {!preview && canvasReady && !blocked && emptyPage ? <Onboarding dimmed={dragging} /> : null}
           {preview ? null : <Overlays suspended={editing} />}
+          {preview ? null : <ResizeHandles suspended={editing || dragging} />}
           {blocked ? (
             <div className="lme-frame__notice" role="alert">
               <strong>The page preview cannot be edited.</strong>

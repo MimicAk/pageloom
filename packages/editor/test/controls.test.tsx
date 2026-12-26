@@ -84,6 +84,28 @@ describe('registry', () => {
     expect(first.onValues).not.toHaveBeenCalled();
   });
 
+  it('skips malformed fields and contains a control that throws', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const Broken = () => {
+      throw new Error('boom');
+    };
+    const unregister = registerControl('broken', Broken);
+    const fields = {
+      // A section list spread into a field map leaves entries like this one.
+      '0': { id: 'content', title: 'Content', fields: {} },
+      bad: { type: 'broken', label: 'Bad one' },
+      title: { type: 'text', label: 'Title' },
+    } as unknown as Record<string, ControlField>;
+    setup(fields, { title: 'Hi' });
+    expect(screen.getByText(/The setting “Bad one” could not be shown/)).toBeTruthy();
+    expect(screen.getByLabelText('Title')).toBeTruthy();
+    expect(warn).toHaveBeenCalled();
+    unregister();
+    warn.mockRestore();
+    error.mockRestore();
+  });
+
   it('prefers the editor’s own controls prop over the global registry', () => {
     const Local = () => <span>local control</span>;
     const Global = () => <span>global control</span>;
