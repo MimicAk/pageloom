@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { Component, memo, type ErrorInfo, type ReactNode } from 'react';
 import { isFieldVisible, type ControlField } from '@mimicak/pageloom-core';
 import { RotateCcw } from 'lucide-react';
 import { useEditorOptional, type ControlProps } from '../context';
@@ -15,6 +15,35 @@ export function humanize(name: string): string {
 }
 
 export const fieldLabel = (name: string, field: ControlField): string => field.label ?? humanize(name);
+
+/** A field definition the editor can draw: an object with a string `type`. */
+export function isValidField(field: unknown): field is ControlField {
+  return !!field && typeof field === 'object' && typeof (field as { type?: unknown }).type === 'string';
+}
+
+/**
+ * Keeps one broken control (a custom control that throws, or a field whose value has an
+ * unexpected shape) from taking the whole editor down: the row shows a note instead.
+ */
+class FieldBoundary extends Component<{ label: string; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: unknown, info: ErrorInfo) {
+    console.error(`[pageloom] The setting "${this.props.label}" could not be shown.`, error, info.componentStack);
+  }
+  render() {
+    if (this.state.failed) {
+      return (
+        <p className="lme-field__missing" role="note">
+          The setting “{this.props.label}” could not be shown.
+        </p>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 interface FieldRowProps {
   name: string;
@@ -110,9 +139,15 @@ export interface FieldListProps {
 /** Renders the controls for a map of fields, honouring each field's `when` condition. */
 export function FieldList({ fields, values, stored, idPrefix, onChange, onReset, resetLabel }: FieldListProps) {
   const rows: ReactNode[] = [];
-  for (const [name, field] of Object.entries(fields)) {
+  for (const [name, field] of Object.entries(fields ?? {})) {
+    if (!isValidField(field)) {
+      // A malformed definition (for example a section list spread into a field map) is skipped, not fatal.
+      if (typeof console !== 'undefined') console.warn(`[pageloom] Skipped the setting "${name}": a field needs a string \`type\`.`);
+      continue;
+    }
     if (!isFieldVisible(field, values)) continue;
     rows.push(
+      <FieldBoundary key={name} label={fieldLabel(name, field)}>
       <FieldRow
         key={name}
         name={name}
@@ -124,7 +159,8 @@ export function FieldList({ fields, values, stored, idPrefix, onChange, onReset,
         onChange={onChange}
         onReset={onReset}
         resetLabel={resetLabel}
-      />,
+      />
+      </FieldBoundary>,
     );
   }
   return <div className="lme-fields">{rows}</div>;

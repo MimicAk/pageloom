@@ -130,8 +130,12 @@ export interface EditorStore {
   setProp(target: Selection, name: string, value: unknown, mergeKey?: string): void;
   /** Sets one style declaration. `styleTarget` is `base`, `hover` or a breakpoint id. */
   setStyle(target: Selection, styleTarget: string, property: string, value: string | number | undefined): void;
-  /** Several declarations in one undo step. */
-  setStyles(target: Selection, styleTarget: string, declarations: Record<string, string | number | undefined>): void;
+  /**
+   * Several declarations in one undo step. Quick edits of the same properties merge into
+   * one step; pass a `mergeKey` to choose what merges (a fresh key per gesture, such as
+   * one resize drag, gives every gesture its own step).
+   */
+  setStyles(target: Selection, styleTarget: string, declarations: Record<string, string | number | undefined>, mergeKey?: string): void;
   setMeta(target: Selection, patch: Partial<NodeMeta>, mergeKey?: string): void;
   /** Removes an editable's override, or just one prop of it. */
   resetOverride(editableId: string, prop?: string): void;
@@ -772,11 +776,11 @@ export function createEditorStore(options: EditorStoreOptions): EditorStore {
       store.setStyles(target, styleTarget, { [property]: value });
     },
 
-    setStyles(target, styleTarget, declarations) {
+    setStyles(target, styleTarget, declarations, customKey) {
       if (!target) return;
       const properties = Object.keys(declarations);
       if (properties.length === 0) return;
-      const mergeKey = `style:${target.kind}:${target.id}:${styleTarget}:${properties.join(',')}`;
+      const mergeKey = customKey ?? `style:${target.kind}:${target.id}:${styleTarget}:${properties.join(',')}`;
       const apply = (style: NodeStyle | undefined): NodeStyle => {
         let next: NodeStyle = style ?? {};
         for (const property of properties) next = setStyleValue(next, styleTarget, property, declarations[property]);

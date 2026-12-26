@@ -270,6 +270,20 @@ describe('editing nodes', () => {
     expect(locate(store.getState().document, ids.h1)?.node.style).toBeUndefined();
   });
 
+  it('keeps quick edits of the same properties apart when each has its own merge key', async () => {
+    const { store, ids } = await loadedStore();
+    const target = { kind: 'node', id: ids.h1 } as const;
+    store.setStyles(target, 'base', { width: '80%' }, 'resize:1');
+    store.setStyles(target, 'base', { width: '60%' }, 'resize:2');
+    store.undo();
+    expect(locate(store.getState().document, ids.h1)?.node.style).toEqual({ base: { width: '80%' } });
+    // Without a key, the same quick edits merge as before.
+    store.setStyles(target, 'base', { width: '50%' });
+    store.setStyles(target, 'base', { width: '40%' });
+    store.undo();
+    expect(locate(store.getState().document, ids.h1)?.node.style).toEqual({ base: { width: '80%' } });
+  });
+
   it('renames, hides and writes meta, dropping empty values', async () => {
     const { store, ids, config } = await loadedStore();
     store.renameNode(ids.h1, '  Hero title ');

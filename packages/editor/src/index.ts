@@ -75,3 +75,15 @@ export {
 // Size input with a unit picker, for custom controls.
 export { formatLength, parseLength, parseLengthInput, stepLength, UnitInput, UNITS, type Length, type Unit } from './controls/unit';
 export { placeToolbar, type BarPlacement } from './canvas/placement';
+// Resize handles maths, for hosts that build their own size controls.
+export {
+  RESIZE_EDGES,
+  resizeBox,
+  resizeDeclarations,
+  sizeProperties,
+  pictureVars,
+  type ResizeEdge,
+  type ResizeStart,
+  type ResizeResult,
+  type ResizeModifiers,
+} from './canvas/resize';
